@@ -1,5 +1,6 @@
+import useAppLayout from '../../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
-import { View, FlatList, StyleSheet, ActivityIndicator, Dimensions, Platform, ScrollView, TouchableOpacity, Text } from 'react-native';
+import { View, FlatList, StyleSheet, ActivityIndicator, Platform, ScrollView, TouchableOpacity, Text } from 'react-native';
 import VideoItem from '../../components/VideoItem';
 import { Link } from 'expo-router';
 import { httpsCallable } from 'firebase/functions';
@@ -29,57 +30,17 @@ interface FirebaseFunctionError {
   details?: any;
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  return Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-};
-
 const RecentUploadsScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const [videos, setVideos] = useState<Video[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
+
   const isMobileWeb = useIsMobileWeb();
 
   console.log('isMobileWeb: ', isMobileWeb);
   const USE_MOCK_DATA = false; // Set this to false when you want to use real API calls
 
-  const onSetWidth = (width: number) => {
-    console.log('RecentUploadsScreen width: ', width);
-    setWidth(width);
-  };
-
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-  };
 
   const fetchVideos = async () => {
     setIsLoading(true);
@@ -151,7 +112,7 @@ const RecentUploadsScreen = () => {
   const ListComponent = Platform.OS === 'web' ? ScrollView : View;
 
   return (
-    <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth} flex={1}>
+    <GuageView flex={1}>
         {isMobileWeb ? (
           <ScrollView
             contentContainerStyle={styles.scrollViewContent}

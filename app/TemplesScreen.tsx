@@ -1,20 +1,18 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect, useRef } from 'react';
-import { Dimensions, FlatList, Image, TouchableOpacity, StyleSheet,
+import { FlatList, Image, TouchableOpacity, StyleSheet,
   Platform, Text } from 'react-native';
 import { Link } from 'expo-router';
 import placeholderImage from '../assets/images/placeholder-podq8jasdkjc0jdfrw96hbgsm3dx9f5s9dtnqlglf4.png'; // replace with your placeholder image path
 import { collection, query, orderBy, getDocs } from "firebase/firestore";
 import { db } from './api/firebase';
 
-const screenWidth = Dimensions.get('window').width;
-
-
 const GalleryComponent = () => {
+  const { width: screenWidth, height: windowHeight } = useAppLayout();
   const placeholderImages = new Array(15).fill(placeholderImage); // Create an array of 15 placeholder images
   const [images, setImages] = useState(placeholderImages); // Set the initial state to the placeholder images
   // Create a ref to track the mounted status
   const isMounted = useRef(true);
-
 
   type ImageItem = {
     url: string;
@@ -23,7 +21,6 @@ const GalleryComponent = () => {
   };
 
   const [initialImage] = useState(0);
-
 
   useEffect(() => {
     const newImages = [];

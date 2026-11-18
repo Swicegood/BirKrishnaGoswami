@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, Dimensions, ActivityIndicator, FlatList
+  ScrollView, ActivityIndicator, FlatList
 } from 'react-native';
 import { collection, query, orderBy, getDocs } from "firebase/firestore";
 import { Link } from 'expo-router';
 import { db } from '../api/firebase';
-
-const itemWidth = Dimensions.get('screen').width / 3; // Width of the item 
 
 function formatDate(dateString) {
   if (!dateString || dateString.split('/').length !== 3) {
@@ -55,7 +53,6 @@ const BlogScreen = () => {
 
   return (
 
-
     <FlatList
       data={posts}
       keyExtractor={(item, index) => index.toString()}
@@ -73,11 +70,9 @@ const BlogScreen = () => {
         </View>
       )}
     />
-    
 
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {
@@ -130,7 +125,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: 10,
     marginTop: 10,
-    width: itemWidth - 16,
+    minWidth: 100,
+    paddingHorizontal: 12,
     height: 40,
     alignItems: 'center',
   },

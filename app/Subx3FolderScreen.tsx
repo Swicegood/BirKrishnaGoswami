@@ -1,5 +1,6 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { Text, View, StyleSheet, TouchableOpacity, FlatList, Dimensions, ActivityIndicator, Image, Platform } from 'react-native';
+import { Text, View, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Image, Platform } from 'react-native';
 import { Link, useLocalSearchParams } from 'expo-router';
 import CustomHeaderMain from '../components/CustomHeaderMain';
 import GuageView from '../components/GuageView';
@@ -43,12 +44,6 @@ function buildCategoryList(hierarchy: Record<string, any>, parent: string): stri
   return categories;
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  return Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-};
-
 function checkIfSubcategoryListened(
   subcategory: string,
   listenedMap: Record<string, number>,
@@ -75,48 +70,16 @@ function checkIfSubcategoryListened(
 }
 
 const Subx3FolderScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const { hierarchy: localHierarchy, category } = useLocalSearchParams<{ category: string; hierarchy: string }>();
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
   const [deserializedHierarchy, setDeserializedHierarchy] = useState<Record<string, any> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
+
   const isMobileWeb = useIsMobileWeb();
-  const [numColumns, setNumColumns] = useState(2);
+  const numColumns = appLayout.columns;
 
-  const onSetWidth = (width: number) => {
-    console.log('Subx3FolderScreen width: ', width);
-    setWidth(width);
-  };
-
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-  };
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange();
-    } else {
-      setOrientation(orientation);
-    }
-  };
 
   useEffect(() => {
     const initializeScreen = async () => {
@@ -154,23 +117,9 @@ const Subx3FolderScreen = () => {
     initializeScreen();
   }, [localHierarchy]);
 
-  useEffect(() => {
-    setNumColumns(orientation === 'LANDSCAPE' ? 4 : isTablet() ? 3 : 2);
-  }, [orientation]);
-
   const getItemDimensions = () => {
-    let itemWidth, itemHeight;
-    if (Platform.OS === 'web' && !isMobileWeb) {
-      itemWidth = width / 4;
-      itemHeight = width / 2;
-    } else if (isTablet()) {
-      itemWidth = width / 4;
-      itemHeight = width / 3;
-    } else {
-      itemWidth = orientation === 'LANDSCAPE' ? width / 4 : width / 2;
-      itemHeight = orientation === 'LANDSCAPE' ? width / 3 : width * .75;
-    }
-    return { itemWidth, itemHeight };
+    const itemWidth = width / numColumns;
+    return { itemWidth, itemHeight: Math.max(220, itemWidth * 1.5) };
   };
 
   const renderItem = ({ item }: { item: SubCategory & { hasListenedTrack?: boolean } }) => {
@@ -213,11 +162,10 @@ const Subx3FolderScreen = () => {
     );
   }
 
-
   return (
     <>
       <CustomHeaderMain title={category} />
-      <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+      <GuageView>
         <View style={[styles.container, Platform.OS === 'web' && styles.webContainer]}>
           <FlatList
             data={subCategories}

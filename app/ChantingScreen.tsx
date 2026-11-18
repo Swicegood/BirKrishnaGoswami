@@ -1,20 +1,13 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Dimensions, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { doc, getDoc } from "firebase/firestore";
 import { db } from './api/firebase';
 import { router } from 'expo-router';
-const windowHeight = Dimensions.get('window').height;
-
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  console.log('isTablet: ', isLandscape);
-  return isLandscape
-};
 
 const chanting: React.FC = () => {
+  const { width } = useAppLayout();
   // Navigation function or hook should be implemented based on your navigation setup
   const [track, setTrack] = useState<string>("https://atourcity.com/bkgoswami.com/wp/wp-content/uploads/Original_Miami_Japa_1981.mp3");
 
@@ -32,12 +25,11 @@ const chanting: React.FC = () => {
     fetchChanting();
   }, []);
 
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.content}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.card}
             onPress={() => {
               if (Platform.OS === 'web') {
@@ -74,8 +66,8 @@ const chanting: React.FC = () => {
           >
             <Image
               source={require('../assets/images/Chanting_Japa.png')}
-              resizeMode="cover" 
-              style={styles.cardImage}
+              resizeMode="cover"
+              style={[styles.cardImage, { height: width >= 600 ? 250 : 180 }]}
             />
             <Text style={styles.cardText}>Chanting japa 108 times</Text>
           </TouchableOpacity>
@@ -98,7 +90,7 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    height: .2 * windowHeight,
+    height: 150,
   },
   headerText: {
     color: '#fff',
@@ -123,7 +115,7 @@ const styles = StyleSheet.create({
   },
   cardImage: {
     width: '100%',
-    height: isTablet() ? 250 : 180,
+    height: 180,
     borderTopLeftRadius: 15,
     borderTopRightRadius: 8,
     resizeMode: 'contain',

@@ -1,15 +1,14 @@
+import useAppLayout from '../../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
-import { Dimensions, FlatList, Image, TouchableOpacity, StyleSheet, Text, Platform } from 'react-native';
+import { FlatList, Image, TouchableOpacity, StyleSheet, Text, Platform } from 'react-native';
 import { Link } from 'expo-router';
 import placeholderImage from '../../assets/images/placeholder-podq8jasdkjc0jdfrw96hbgsm3dx9f5s9dtnqlglf4.png'; // replace with your placeholder image path
 import { collection, query, orderBy, limit, getDocs, where, addDoc } from "firebase/firestore";
 import { db } from '../api/firebase';
 import { useFocusEffect } from '@react-navigation/native';
-  
-const screenWidth = Dimensions.get('window').width;
-
 
 const GalleryComponent = () => {
+  const { width: screenWidth, height: windowHeight } = useAppLayout();
   const placeholderImages = new Array(15).fill(placeholderImage); // Create an array of 15 placeholder images
   const [images, setImages] = useState(placeholderImages); // Set the initial state to the placeholder images
 
@@ -18,7 +17,7 @@ const GalleryComponent = () => {
     description: string;
     location: string;
   };
-  
+
   const [initialImage] = useState(0);
 
   useFocusEffect(
@@ -38,7 +37,7 @@ const GalleryComponent = () => {
   useEffect(() => {
     const newImages = [];
     const q = query(collection(db, 'news'), orderBy('date'));
-  
+
     getDocs(q)
       .then((snapshot) => {
         snapshot.docs.forEach((doc) => {
@@ -56,7 +55,7 @@ const GalleryComponent = () => {
       })
       .catch((error) => console.log('Error getting documents: ', error));
   }, []);
-  
+
   return (
     <FlatList
       data={images}
@@ -65,7 +64,7 @@ const GalleryComponent = () => {
       renderItem={({ item, index }) => (
         <Link href={{ pathname: "../NewsItemScreen", params: { newsItem: JSON.stringify(item) } }} asChild>
         <TouchableOpacity style={{ padding: 20, borderRadius: 10 }}>
-          <Image defaultSource={placeholderImage} source={{uri: item.url}} style={{ width: (screenWidth / 2) - 40, height: 170, borderRadius: 10 }} />  
+          <Image defaultSource={placeholderImage} source={{uri: item.url}} style={{ width: (screenWidth / 2) - 40, height: 170, borderRadius: 10 }} />
           <Text style={styles.text} >{item.location}</Text>
           <Text style={[styles.text, { flexShrink: 1 }]}>{item.headline}</Text>
           <Text style={styles.text}>{item.date}</Text>
@@ -87,7 +86,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
   },
-  
+
 });
 
 export default GalleryComponent;

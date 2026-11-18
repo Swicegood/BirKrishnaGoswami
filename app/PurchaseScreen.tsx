@@ -1,7 +1,8 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, Image, TouchableOpacity,
-  ActivityIndicator, FlatList, Linking, Dimensions, Platform, ScrollView
+  ActivityIndicator, FlatList, Linking, Platform, ScrollView
 } from 'react-native';
 import { collection, query, getDocs } from "firebase/firestore";
 import { db } from './api/firebase';
@@ -17,55 +18,15 @@ interface Book {
   buyurl: string;
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  return Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-};
-
 const PurchaseScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const [data, setData] = useState<Book[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
+
   const isMobileWeb = useIsMobileWeb();
-  const [numColumns, setNumColumns] = useState(2);
+  const numColumns = appLayout.columns;
 
-  const onSetWidth = (width: number) => {
-    console.log('PurchaseScreen width: ', width);
-    setWidth(width);
-  };
-
-  const [height, setHeight] = useState(Dimensions.get('window').height);
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-  };
 
   useEffect(() => {
     const fetchBooks = async () => {
@@ -82,29 +43,15 @@ const PurchaseScreen = () => {
     fetchBooks();
   }, []);
 
-  useEffect(() => {
-    setNumColumns(orientation === 'LANDSCAPE' ? 4 : isTablet() ? 3 : 2);
-  }, [orientation]);
-
   const getItemDimensions = () => {
-    let itemWidth, itemHeight;
-    if (Platform.OS === 'web' && !isMobileWeb) {
-      itemWidth = width / 4;
-      //itemHeight = width / 3;
-    } else if (isTablet()) {
-      itemWidth = orientation === 'LANDSCAPE' ? width / 4 : width / 3;
-      itemHeight = orientation === 'LANDSCAPE' ? width / 2 : width / 2;
-    } else {
-      itemWidth = orientation === 'LANDSCAPE' ? width / 4 : width / 2 - 20;
-      itemHeight = orientation === 'LANDSCAPE' ? width / 3 : width * 0.75;
-    }
-    return { itemWidth, itemHeight };
+    const itemWidth = width / numColumns;
+    return { itemWidth, itemHeight: Math.max(220, itemWidth * 1.5) };
   };
 
   const renderItem = ({ item }: { item: Book }) => {
 
     const { itemWidth, itemHeight } = getItemDimensions();
-    
+
     return (
 
       <View style={[styles.itemContainer, { width: itemWidth, height: itemHeight }]}>
@@ -120,7 +67,7 @@ const PurchaseScreen = () => {
             </TouchableOpacity>
           </React.Fragment>
         ) : (
-          <View style={{ paddingTop: isTablet() && 70}}>
+          <View style={{ paddingTop: appLayout.isExpanded && 70}}>
               <TouchableOpacity>
                 <Image
                   source={{ uri: item.imgurl || placeholderImage }}
@@ -150,8 +97,7 @@ const PurchaseScreen = () => {
   const ListComponent = Platform.OS === 'web' ? ScrollView : View;
 
   return (
-    <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
-
+    <GuageView>
 
         <View style={[styles.container, Platform.OS === 'web' && styles.webContainer]}>
           <FlatList

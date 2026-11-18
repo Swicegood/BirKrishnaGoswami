@@ -1,3 +1,4 @@
+import { AppLayoutProvider, appScreenLayout } from '../hooks/useAppLayout';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
@@ -8,9 +9,6 @@ import CustomHeaderMain from '../components/CustomHeaderMain';
 import TrackPlayer, { PlayerCommand } from '@rntp/player';
 import logger from '../utils/logger';
 import { registerBackgroundFetch, unregisterBackgroundFetch } from '../backgroundFetch';
-
-
-
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -33,7 +31,7 @@ export default function RootLayout() {
     PacificoRegular: require('../assets/fonts/Pacifico-Regular.ttf'),
     ...FontAwesome.font,
   })
-  
+
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
   useEffect(() => {
     if (error) throw error;
@@ -107,13 +105,12 @@ export default function RootLayout() {
     return null;
   }
 
-  return <RootLayoutNav />;
+  return <AppLayoutProvider><RootLayoutNav /></AppLayoutProvider>;
 }
-
 
 function RootLayoutNav() {
   const pathname = usePathname();
-  
+
   // Log navigation changes
   useEffect(() => {
     logger.info('Navigation changed', { pathname }, 'Navigation');
@@ -121,55 +118,56 @@ function RootLayoutNav() {
 
   // Test debug logging
   useEffect(() => {
-    logger.info('App started', { 
+    logger.info('App started', {
       isDebugEnabled: logger.isDebugEnabled(),
       platform: Platform.OS,
       timestamp: new Date().toISOString()
     }, 'AppStart');
   }, []);
 
-
   return (
     <>
-      <Stack
+      <Stack screenLayout={appScreenLayout}
         screenOptions={{
-          header: () =>  null
+          headerShown: false,
+          headerStyle: { backgroundColor: '#ED4D4E' },
+          headerTintColor: 'white'
         }}
       >
-        <Stack.Screen name="YoutubePlayer" options={{ animation: 'none', header: () => <CustomHeaderMain title='VIDEOS' /> }} />
-        <Stack.Screen name="AudioStartScreen" options={{ header: () => <CustomHeaderMain title='AUDIO' /> }} />
+        <Stack.Screen name="YoutubePlayer" options={{ animation: 'none', headerShown: true, title: 'VIDEOS' }} />
+        <Stack.Screen name="AudioStartScreen" options={{ headerShown: true, title: 'AUDIO' }} />
         <Stack.Screen name="AudioScreen" options={{ header: () => null }} />
-        <Stack.Screen name="ChantingScreen" options={{ header: () => <CustomHeaderMain title='CHANTING' /> }} />
-        <Stack.Screen name="CustomImageGalleryScreen" options={{ header: () => <CustomHeaderMain title='PHOTOS' /> }} />
-        <Stack.Screen name="DayScreen" options={{ header: () => <CustomHeaderMain title='AUDIO' /> }} />
-        <Stack.Screen name="DeitiesScreen" options={{ header: () => <CustomHeaderMain title='DEITIES' /> }} />
-        <Stack.Screen name="DeityGallery" options={{ header: () => <CustomHeaderMain title='DEITIES' /> }} />
-        <Stack.Screen name="BooksScreen" options={{ header: () => <CustomHeaderMain title='BOOKS' /> }} />
-        <Stack.Screen name="BlogScreen" options={{ header: () => <CustomHeaderMain title='BLOG' /> }} />
-        <Stack.Screen name="DonationScreen" options={{ header: () => <CustomHeaderMain title='DONATE' /> }} />
-        <Stack.Screen name="EbooksScreen" options={{ header: () => <CustomHeaderMain title='EBOOKS' /> }} />
+        <Stack.Screen name="ChantingScreen" options={{ headerShown: true, title: 'CHANTING' }} />
+        <Stack.Screen name="CustomImageGalleryScreen" options={{ headerShown: true, title: 'PHOTOS' }} />
+        <Stack.Screen name="DayScreen" options={{ headerShown: true, title: 'AUDIO' }} />
+        <Stack.Screen name="DeitiesScreen" options={{ headerShown: true, title: 'DEITIES' }} />
+        <Stack.Screen name="DeityGallery" options={{ headerShown: true, title: 'DEITIES' }} />
+        <Stack.Screen name="BooksScreen" options={{ headerShown: true, title: 'BOOKS' }} />
+        <Stack.Screen name="BlogScreen" options={{ headerShown: true, title: 'BLOG' }} />
+        <Stack.Screen name="DonationScreen" options={{ headerShown: true, title: 'DONATE' }} />
+        <Stack.Screen name="EbooksScreen" options={{ headerShown: true, title: 'EBOOKS' }} />
         <Stack.Screen name="FilesScreen" options={{ header: () => null }} />
-        <Stack.Screen name="FolderScreen" options={{ header: () => <CustomHeaderMain title='AUDIO' /> }} />
-        <Stack.Screen name="GalleryScreen" options={{ header: () => <CustomHeaderMain title='GALLERY' /> }} />
-        <Stack.Screen name="GurudevaPicsScreen" options={{ header: () => <CustomHeaderMain title='PHOTOS' /> }} />
-        <Stack.Screen name="MemoriesScreen" options={{ header: () => <CustomHeaderMain title='MEMORIES' /> }} />
-        <Stack.Screen name="MonthScreen" options={{ header: () => <CustomHeaderMain title='AUDIO' /> }} />
-        <Stack.Screen name="NewsItemScreen" options={{ header: () => <CustomHeaderMain title='NEWS' /> }} />
-        <Stack.Screen name="PdfViewScreen" options={{ header: () => <CustomHeaderMain title='PDF' /> }} />
-        <Stack.Screen name="PhotosScreen" options={{ header: () => <CustomHeaderMain title='PHOTOS' /> }} />
-        <Stack.Screen name="PicturesScreen" options={{ header: () => <CustomHeaderMain title='PICTURES' /> }} />
-        <Stack.Screen name="PlaylistScreen" options={{ header: () => <CustomHeaderMain title='PLAYLIST' /> }} />
-        <Stack.Screen name="PurchaseScreen" options={{ header: () => <CustomHeaderMain title='BOOKS' /> }} />
-        <Stack.Screen name="QuoteScreen" options={{ header: () => <CustomHeaderMain title='QUOTE' /> }} />
-        <Stack.Screen name="ReadVPScreen" options={{ header: () => <CustomHeaderMain title='VYASA PUJA' /> }} />
-        <Stack.Screen name="SearchYouTubeScreen" options={{ header: () => <CustomHeaderMain title='VIDEOS' /> }} />
-        <Stack.Screen name="TemplesScreen" options={{ header: () => <CustomHeaderMain title='TEMPLES' /> }} />
-        <Stack.Screen name="YearScreen" options={{ header: () => <CustomHeaderMain title='AUDIO' /> }} />
-        <Stack.Screen name="DebugLogsScreen" options={{ header: () => <CustomHeaderMain title='DEBUG LOGS' /> }} />
-        <Stack.Screen name="VPBooksScreen" options={{ header: () => <CustomHeaderMain title='VP BOOKS' /> }} />
-        <Stack.Screen name="(tabs2)" options={{ header: () => <CustomHeaderMain title='MEMORIES' /> }} />
-        <Stack.Screen name="(tabs3)" options={{ header: () => <CustomHeaderMain title='VYASA PUJA' /> }} />
-        <Stack.Screen name="[...missing]" options={{ header: () => <CustomHeaderMain title='Oops!' /> }} />
+        <Stack.Screen name="FolderScreen" options={{ headerShown: true, title: 'AUDIO' }} />
+        <Stack.Screen name="GalleryScreen" options={{ headerShown: true, title: 'GALLERY' }} />
+        <Stack.Screen name="GurudevaPicsScreen" options={{ headerShown: true, title: 'PHOTOS' }} />
+        <Stack.Screen name="MemoriesScreen" options={{ headerShown: true, title: 'MEMORIES' }} />
+        <Stack.Screen name="MonthScreen" options={{ headerShown: true, title: 'AUDIO' }} />
+        <Stack.Screen name="NewsItemScreen" options={{ headerShown: true, title: 'NEWS' }} />
+        <Stack.Screen name="PdfViewScreen" options={{ headerShown: true, title: 'PDF' }} />
+        <Stack.Screen name="PhotosScreen" options={{ headerShown: true, title: 'PHOTOS' }} />
+        <Stack.Screen name="PicturesScreen" options={{ headerShown: true, title: 'PICTURES' }} />
+        <Stack.Screen name="PlaylistScreen" options={{ headerShown: true, title: 'PLAYLIST' }} />
+        <Stack.Screen name="PurchaseScreen" options={{ headerShown: true, title: 'BOOKS' }} />
+        <Stack.Screen name="QuoteScreen" options={{ headerShown: true, title: 'QUOTE' }} />
+        <Stack.Screen name="ReadVPScreen" options={{ headerShown: true, title: 'VYASA PUJA' }} />
+        <Stack.Screen name="SearchYouTubeScreen" options={{ headerShown: true, title: 'VIDEOS' }} />
+        <Stack.Screen name="TemplesScreen" options={{ headerShown: true, title: 'TEMPLES' }} />
+        <Stack.Screen name="YearScreen" options={{ headerShown: true, title: 'AUDIO' }} />
+        <Stack.Screen name="DebugLogsScreen" options={{ headerShown: true, title: 'DEBUG LOGS' }} />
+        <Stack.Screen name="VPBooksScreen" options={{ headerShown: true, title: 'VP BOOKS' }} />
+        <Stack.Screen name="(tabs2)" options={{ headerShown: true, title: 'MEMORIES' }} />
+        <Stack.Screen name="(tabs3)" options={{ headerShown: true, title: 'VYASA PUJA' }} />
+        <Stack.Screen name="[...missing]" options={{ headerShown: true, title: 'Oops!' }} />
       </Stack>
     </>
   );

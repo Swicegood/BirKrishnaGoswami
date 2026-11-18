@@ -1,53 +1,14 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Image, ScrollView,
-   SafeAreaView, Dimensions, TouchableOpacity, Platform } from 'react-native';
+   SafeAreaView, TouchableOpacity, Platform } from 'react-native';
 import { Link } from 'expo-router';
 import GuageView from '../components/GuageView';
 
-const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  console.log('isTablet: ', isLandscape);
-  return isLandscape
-};
-
 const BooksScreen: React.FC = () => {
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
 
-  const onSetWidth = (width: number) => {
-    console.log('BooksScreen width: ', width);
-    setWidth(width);
-  };
-
- const onSetOrientation = (orientation: string) => {
-if (Platform.OS === 'web') {
-handleOrientationChange(orientation);
-} else {
-setOrientation(orientation);
-}
-};
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -57,19 +18,19 @@ setOrientation(orientation);
     }
   }, []);
 
-  const scrollViewStyle = Platform.OS === 'web' 
+  const scrollViewStyle = Platform.OS === 'web'
     ? { height: '100vh', overflowY: 'scroll' as 'scroll' }
     : styles.scrollViewStyle;
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+      <GuageView>
         {orientation === 'PORTRAIT' ? (
           <ScrollView style={scrollViewStyle}>
-            <Image source={require('../assets/images/Books_and_Ebooks.png')} style={{ 
-              width: width, 
-              height: width * 0.4, 
-              resizeMode: (Platform.OS === 'web' || isTablet()) ? 'contain' : 'cover' 
+            <Image source={require('../assets/images/Books_and_Ebooks.png')} style={{
+              width: width,
+              height: width * 0.4,
+              resizeMode: (Platform.OS === 'web' || appLayout.isExpanded) ? 'contain' : 'cover'
             }} />
             <View style={styles.content}>
               <Link href="./PurchaseScreen" asChild>
@@ -97,10 +58,10 @@ setOrientation(orientation);
         ) : (
           <ScrollView style={scrollViewStyle} contentContainerStyle={styles.landscapeContainer}>
             <View style={styles.landscapeImageContainer}>
-              <Image source={require('../assets/images/Books_and_Ebooks.png')} style={{ 
-                width: width * 0.5, 
+              <Image source={require('../assets/images/Books_and_Ebooks.png')} style={{
+                width: width * 0.5,
                 height: '30%',
-                resizeMode: (Platform.OS === 'web' || isTablet()) ? 'contain' : 'cover'
+                resizeMode: (Platform.OS === 'web' || appLayout.isExpanded) ? 'contain' : 'cover'
               }} />
             </View>
             <View style={styles.landscapeContent}>
@@ -109,8 +70,8 @@ setOrientation(orientation);
                   <Image
                     source={require('../assets/images/Purchase_Books.png')}
                     resizeMode="cover"
-                    style={{...styles.landscapeCardImage, 
-                      height: isTablet() ? height * 0.3 : height * 0.125}}
+                    style={{...styles.landscapeCardImage,
+                      height: appLayout.isExpanded ? height * 0.3 : height * 0.125}}
                   />
                   <Text style={styles.cardText}>PURCHASE GURUDEVA'S BOOKS</Text>
                 </TouchableOpacity>
@@ -120,8 +81,8 @@ setOrientation(orientation);
                   <Image
                     source={require('../assets/images/Vyasa_Puja_Books.png')}
                     resizeMode="cover"
-                    style={{...styles.landscapeCardImage, 
-                      height: isTablet() ? height * 0.3 : height * 0.125}}
+                    style={{...styles.landscapeCardImage,
+                      height: appLayout.isExpanded ? height * 0.3 : height * 0.125}}
                   />
                   <Text style={styles.cardText}>READ FREE E-BOOKS</Text>
                 </TouchableOpacity>
@@ -158,7 +119,7 @@ const styles = StyleSheet.create({
   },
   cardImage: {
     width: '100%',
-    height: isTablet() ? 200 : 150,
+    height: 150,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
   },

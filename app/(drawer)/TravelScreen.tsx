@@ -1,7 +1,8 @@
+import useAppLayout from '../../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, Image, Dimensions, ActivityIndicator, Platform
+  ScrollView, Image, ActivityIndicator, Platform
 } from 'react-native';
 import { collection, query, orderBy, limit, getDocs, where } from "firebase/firestore";
 import { db } from '../api/firebase';
@@ -23,32 +24,17 @@ function formatDate(dateString) {
   return `${month} ${day}`;
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  console.log('isTablet: ', isLandscape);
-  return isLandscape
-}
-
 const TravelScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const [text, setText] = useState('');
   const [date, setDate] = useState('');
   const [currentDoc, setCurrentDoc] = useState(null);
   const [atFirstDoc, setAtFirstDoc] = useState(true);
   const [atLastDoc, setAtLastDoc] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
+
   const isMobileWeb = useIsMobileWeb();
-
-  const onSetWidth = (width: number) => {
-    console.log('TravelScreen width: ', width);
-    setWidth(width);
-  };
-
-  const [height, setHeight] = useState(Dimensions.get('window').height);
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
 
   useFocusEffect(
     React.useCallback(() => {
@@ -63,33 +49,6 @@ const TravelScreen = () => {
       return () => unsubscribe();
     }, [])
   );
- 
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange();
-    } else {
-      setOrientation(orientation);
-    }
-  };
 
   useEffect(() => {
     const fetchText = async () => {
@@ -230,7 +189,7 @@ const TravelScreen = () => {
   };
 
   const getImageHeight = () => {
-    if (isTablet() || Platform.OS === 'web') {
+    if (appLayout.isExpanded || Platform.OS === 'web') {
       if (orientation === 'LANDSCAPE') {
         if (isMobileWeb){
           return width * 0.1;
@@ -243,12 +202,11 @@ const TravelScreen = () => {
   }
 
   const getImageWidth = () => {
-    if (isTablet() || Platform.OS === 'web') {
+    if (appLayout.isExpanded || Platform.OS === 'web') {
       return getImageHeight() * 1.78;
     }
     return width;
   }
-
 
   if (isLoading) {
     return (
@@ -261,7 +219,7 @@ const TravelScreen = () => {
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.container}>
-        <GuageView onSetWidth={onSetWidth} onSetOrientation={onSetOrientation}>
+        <GuageView>
           {orientation === 'LANDSCAPE' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
               <View style={{ ...styles.fill, width: (width - getImageWidth()) / 2, height: getImageHeight() }} />
@@ -288,7 +246,7 @@ const TravelScreen = () => {
         </GuageView>
         <View style={styles.content}>
           <Text style={styles.date}>{formatDate(date)}</Text>
-          {(Platform.OS === 'web' || isTablet()) ? (
+          {(Platform.OS === 'web' || appLayout.isExpanded) ? (
             <Text style={styles.textText}>{text}</Text>
           ) : (
             orientation === 'LANDSCAPE' ? (

@@ -4,7 +4,7 @@
     "slug": "bir-krishna-goswami",
     "newArchEnabled": true,
     "jsEngine": "hermes",
-    "version": "1.6.0",
+    "version": "1.6.1",
     "orientation": "default",
     "icon": "./assets/images/bkgsquare.png",
     "scheme": "myapp",
@@ -20,7 +20,7 @@
     "ios": {
       "supportsTablet": true,
       "userInterfaceStyle": "light",
-      "requireFullScreen": true,
+      "requireFullScreen": false,
       "bundleIdentifier": "com.isckon.birkrishnagoswami",
       "infoPlist": {
         "UIBackgroundModes": [
@@ -29,7 +29,7 @@
         ],
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "43",
+      "buildNumber": "44",
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
@@ -52,6 +52,7 @@
       "expo-font",
       "./plugins/withExifInterface",
       "./plugins/withHermesEnabled",
+      "./plugins/withIosAdaptiveLayout",
       "./plugins/withIosSceneDelegate",
       [
         "expo-build-properties",
@@ -64,13 +65,27 @@
             "useFrameworks": "static",
             "podfileProperties": {
               "use_modular_headers!": true,
-              "FirebaseCoreInternal": { "modular_headers": true },
-              "GoogleUtilities": { "modular_headers": true },
-              "FirebaseCore": { "modular_headers": true },
-              "FirebaseCoreExtension": { "modular_headers": true },
-              "FirebaseInstallations": { "modular_headers": true },
-              "FirebaseMessaging": { "modular_headers": true },
-              "GoogleDataTransport": { "modular_headers": true }
+              "FirebaseCoreInternal": {
+                "modular_headers": true
+              },
+              "GoogleUtilities": {
+                "modular_headers": true
+              },
+              "FirebaseCore": {
+                "modular_headers": true
+              },
+              "FirebaseCoreExtension": {
+                "modular_headers": true
+              },
+              "FirebaseInstallations": {
+                "modular_headers": true
+              },
+              "FirebaseMessaging": {
+                "modular_headers": true
+              },
+              "GoogleDataTransport": {
+                "modular_headers": true
+              }
             }
           },
           "android": {

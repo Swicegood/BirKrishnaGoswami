@@ -1,3 +1,4 @@
+import useAppLayout from '../../hooks/useAppLayout';
 import {
   StyleSheet,
   ScrollView,
@@ -7,7 +8,6 @@ import {
   ViewStyle,
   TextStyle,
   ImageStyle,
-  Dimensions,
   Linking,
   ImageBackground,
   Platform,
@@ -24,8 +24,6 @@ import * as SafeAreaViewContext from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import logger from '../../utils/logger';
 
-const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
 const ENTRIES = [
   { title: 'Slide 1', image: require('../../assets/images/Thought_of_the_Day.png'), link: '../QuoteScreen' },
   { title: 'Slide 2', image: require('../../assets/images/News.png'), link: './NewsScreen' },
@@ -35,68 +33,25 @@ const ENTRIES = [
   // Add more entries here
 ];
 
-const windowWidth = Dimensions.get('window').width;
-const sliderHeight = windowWidth / 3;
-
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  return isLandscape;
-}
-
 export default function TabOneScireen() {
+  const appLayout = useAppLayout();
+  const { width, height, orientation } = appLayout;
   const [value, setValue] = useState(0);
   const [activeSlide, setActiveSlide] = useState(0); // Add this state variable
   const [whatsAppUrl, setWhatsAppUrl] = useState('https://chat.whatsapp.com/FaPXfrT3qBLBSxd04TZr9X');
   const [updateKey, setUpdateKey] = useState(0); // Add a key to force updates
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
+
   const initialOrientation = 'LANDSCAPE';
   const [isOrientationInitialized, setIsOrientationInitialized] = useState(false);
-  const [orientation, setOrientation] = useState(
-    Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT'
-  );
-
 
   if (Platform.OS !== 'web') {
     // Initialize and handle push notifications for non-web platforms
     const expoPushToken = NotificationHandler();
   }
 
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-  const onSetWidth = (newWidth) => {
-    console.log(`${new Date().toISOString()}onSetWidth called: ', ${newWidth}`);
-    setWidth(newWidth);
-  };
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-  };
-
   useEffect(() => {
     console.log('Orientation changed to:', orientation);
-  }, [orientation]);
+  }, [orientation, width]);
 
   useEffect(() => {
     if (!isOrientationInitialized) {
@@ -126,13 +81,13 @@ export default function TabOneScireen() {
           const logs = JSON.parse(jsonValue);
           const now = Date.now();
           const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000); // 24 hours in milliseconds
-          
+
           // Filter out logs older than 24 hours
           const recentLogs = logs.filter((log: any) => {
             const logTime = new Date(log.timestamp).getTime();
             return logTime > twentyFourHoursAgo;
           });
-          
+
           // Only update storage if we actually removed some logs
           if (recentLogs.length < logs.length) {
             await AsyncStorage.setItem('@debug_logs', JSON.stringify(recentLogs));
@@ -153,7 +108,6 @@ export default function TabOneScireen() {
     cleanupOldLogs();
   }, []);
 
-
   function renderItem({ item, index }: { item: any, index: number }) {
     return (
       <Link href={item.link}>
@@ -165,7 +119,7 @@ export default function TabOneScireen() {
   }
 
   const getImageWidth = () => {
-    if (isTablet() || Platform.OS === 'web') {
+    if (appLayout.isExpanded || Platform.OS === 'web') {
       if (orientation === 'LANDSCAPE') {
         return width * 0.8;
       }
@@ -178,7 +132,7 @@ export default function TabOneScireen() {
   }
 
   const getImageHeight = () => {
-    if (isTablet() || Platform.OS === 'web') {
+    if (appLayout.isExpanded || Platform.OS === 'web') {
       return getImageWidth() * .346 + 5;
     }
     if (orientation === 'LANDSCAPE') {
@@ -188,7 +142,7 @@ export default function TabOneScireen() {
   }
 
   const getTopPosition = () => {
-    if (isTablet() || Platform.OS === 'web') {
+    if (appLayout.isExpanded || Platform.OS === 'web') {
       if (orientation === 'LANDSCAPE') {
         return width * .8 / 3 - 30;
       }
@@ -199,7 +153,6 @@ export default function TabOneScireen() {
     }
     return width / 2.5 - 30;
   }
-
 
   const renderCarousel = () => {
     const sliderWidth = getImageWidth();
@@ -398,7 +351,7 @@ export default function TabOneScireen() {
   return (
     <>
       <SafeAreaView style={styles.safeArea}>
-        <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+        <GuageView>
           {(orientation === 'PORTRAIT') ? (
             <View style={styles.carousel}>
               {renderCarousel()}

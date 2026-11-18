@@ -1,16 +1,14 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Image, SafeAreaView, Dimensions, 
-  FlatList, TouchableOpacity, Linking, ScrollView } from 'react-native';
-
-const windowWidth = Dimensions.get('window').width;
-const windowHeight = Dimensions.get('window').height;
+import { View, Text, StyleSheet, Image, SafeAreaView, FlatList, TouchableOpacity, Linking, ScrollView } from 'react-native';
 
 const DonationScreen = () => {
+  const { width: screenWidth, height: windowHeight } = useAppLayout();
 
     const [selectedAmount, setSelectedAmount] = useState(null);
 
     const renderItem = ({ item }) => (
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.button}
         onPress={() => Linking.openURL('https://checkout.square.site/pay/333adf5df20c41079f65c2580bc40f9e')}
       >
@@ -22,17 +20,17 @@ const DonationScreen = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        <Image source={require('../assets/images/Donate.png')} style={{ width: windowWidth, height: 160, resizeMode: 'cover' }} />
+        <Image source={require('../assets/images/Donate.png')} style={{ width: screenWidth, height: 160, resizeMode: 'cover' }} />
       </View>
       <ScrollView>
         <View style={styles.content}>
             <Text style={styles.headerText}>Hare Krishna!</Text>
-            <Text style={styles.cardText}>Thank you for considering donating to the mission of Srila Bir Krishna Goswami Maharaja. 
+            <Text style={styles.cardText}>Thank you for considering donating to the mission of Srila Bir Krishna Goswami Maharaja.
             Your contribution will support Maharaja's service to his spritual master His Divince Grace A. C. Bhaktivedanta Swami Prabupada</Text>
             <Text style={styles.subHeaderText}>Kindly Donate Generously</Text>
             <Text style={styles.secondText}>Choose the amount you want to donate below.</Text>
             <FlatList
-                numColumns={3} 
+                numColumns={3}
                 data={[{key: '1', amount: '$10'}, {key: '2', amount: '$50'}, {key: '3', amount: '$100'}, {key: '4', amount: '$250'}, {key: '5', amount: '$500'}, {key: '6', amount: '$1000'}, {key: '7', amount: '$5000'}, {key: '8', amount: '$10000'}, {key: '9', amount: 'CUSTOM'}]}
                 renderItem={renderItem}
             />
@@ -73,8 +71,10 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginTop: 10,
     alignItems: 'center',
-    marginHorizontal: 10,
-    width: 100,
+    marginHorizontal: 4,
+    flex: 1,
+    minWidth: 0,
+    maxWidth: 140,
   },
   cardText: {
     fontWeight: 'bold',
@@ -104,7 +104,6 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: 'grey',
     },
-
 
 });
 

@@ -1,14 +1,14 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  Image, Dimensions, ActivityIndicator, Platform
+  Image, ActivityIndicator, Platform
 } from 'react-native';
 import { collection, query, orderBy, limit, getDocs, where } from "firebase/firestore";
 import { db } from './api/firebase';
 import GuageView from '../components/GuageView';
 import useIsMobileWeb from '../hooks/useIsMobileWeb';
 const defaultImage = require('../assets/images/Quote.png');
-
 
 function formatDate(dateString: string) {
   if (!dateString || dateString.split('/').length !== 3) {
@@ -47,32 +47,26 @@ function dateToDayNumber(dateString: string) {
   return day;
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  console.log('isTablet: ', isLandscape);
-  return isLandscape
-}
-
 // Add this helper function near the other date-related functions
 function compareDates(date1: string, date2: string): number {
   // Convert MM/DD/YY to comparable numbers (YYYYMMDD)
   const parts1 = date1.split('/');
   const parts2 = date2.split('/');
-  
+
   // Convert YY to YYYY
   const year1 = parseInt(`20${parts1[2]}`, 10);
   const year2 = parseInt(`20${parts2[2]}`, 10);
-  
+
   // Create comparable numbers (YYYYMMDD)
   const num1 = (year1 * 10000) + (parseInt(parts1[0], 10) * 100) + parseInt(parts1[1], 10);
   const num2 = (year2 * 10000) + (parseInt(parts2[0], 10) * 100) + parseInt(parts2[1], 10);
-  
+
   return num1 - num2;
 }
 
 const QuoteScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const [quote, setQuote] = useState('');
   const [date, setDate] = useState('');
   const [currentDoc, setCurrentDoc] = useState<any>(null);
@@ -80,45 +74,9 @@ const QuoteScreen = () => {
   const [atFirstDoc, setAtFirstDoc] = useState(true);
   const [atLastDoc, setAtLastDoc] = useState(false);
   const [image, setImage] = useState(`https://atourcity.com/bkgoswami.com/wp/wp-content/uploads/quotes/${dateToDayNumber(date)}.png`);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
+
   const isMobileWeb = useIsMobileWeb();
 
-  const onSetWidth = (width: number) => {
-    console.log('QuoteScreen width: ', width);
-    setWidth(width);
-  };
-
-const [height, setHeight] = useState(Dimensions.get('window').height);
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange();
-    } else {
-      setOrientation(orientation);
-    }
-  };
 
   const getImageSource = (image: string) => {
     if (typeof image === 'string' && image.startsWith('http')) {
@@ -170,7 +128,7 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
     const nextQuerySnapshot = await getDocs(nextQuery);
 
     // Filter results to ensure proper date ordering
-    const validDocs = nextQuerySnapshot.docs.filter(doc => 
+    const validDocs = nextQuerySnapshot.docs.filter(doc =>
       compareDates(doc.data().date, currentDate) < 0
     );
 
@@ -180,9 +138,9 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
       setDate(nextDoc.data().date);
       setCurrentDoc(nextDoc);
       setIsLoading(false);
-      
+
       // Check if this is the last doc
-      const laterDocs = nextQuerySnapshot.docs.filter(doc => 
+      const laterDocs = nextQuerySnapshot.docs.filter(doc =>
         compareDates(doc.data().date, nextDoc.data().date) < 0
       );
       setAtLastDoc(laterDocs.length === 0);
@@ -208,7 +166,7 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
     const prevQuerySnapshot = await getDocs(prevQuery);
 
     // Filter results to ensure proper date ordering
-    const validDocs = prevQuerySnapshot.docs.filter(doc => 
+    const validDocs = prevQuerySnapshot.docs.filter(doc =>
       compareDates(doc.data().date, currentDate) > 0
     );
 
@@ -217,9 +175,9 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
       setQuote(prevDoc.data().totd.replace(/"/g, '').replace(/\n/g, ' '));
       setDate(prevDoc.data().date);
       setCurrentDoc(prevDoc);
-      
+
       // Check if this is the first doc
-      const earlierDocs = prevQuerySnapshot.docs.filter(doc => 
+      const earlierDocs = prevQuerySnapshot.docs.filter(doc =>
         compareDates(doc.data().date, prevDoc.data().date) > 0
       );
       setAtFirstDoc(earlierDocs.length === 0);
@@ -229,7 +187,7 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
   };
 
   const getImageHeight = () => {
-    if (isTablet() || Platform.OS === 'web') {
+    if (appLayout.isExpanded || Platform.OS === 'web') {
       if (orientation === 'LANDSCAPE') {
         if (isMobileWeb){
           return width * 0.1;
@@ -242,7 +200,7 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
   }
 
   const getImageWidth = () => {
-    if (isTablet() || Platform.OS === 'web') {
+    if (appLayout.isExpanded || Platform.OS === 'web') {
       return getImageHeight() * 4 / 3;
     }
     return width;
@@ -258,8 +216,8 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.quoteContainer}>
-        <GuageView onSetWidth={onSetWidth} onSetOrientation={onSetOrientation}>
-          {(orientation === 'LANDSCAPE' || isTablet() || (Platform.OS === 'web' && !isMobileWeb)) ? (
+        <GuageView>
+          {(orientation === 'LANDSCAPE' || appLayout.isExpanded || (Platform.OS === 'web' && !isMobileWeb)) ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' }}>
               <View style={{ ...styles.fill, width: (width - getImageWidth()) / 2, height: getImageHeight() }} />
               <Image
@@ -285,7 +243,7 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
         </GuageView>
         <View style={styles.content}>
           <Text style={styles.date}>{formatDate(date)}</Text>
-          {(Platform.OS === 'web' || isTablet()) ? <Text style={styles.quoteText}>{quote}</Text> :
+          {(Platform.OS === 'web' || appLayout.isExpanded) ? <Text style={styles.quoteText}>{quote}</Text> :
             (orientation == 'LANDSCAPE' ? <Text style={{ ...styles.quoteText, paddingLeft: 100, paddingRight: 100 }}>{quote}</Text> :
               <Text style={styles.quoteText}>{quote}</Text>)}
         </View>

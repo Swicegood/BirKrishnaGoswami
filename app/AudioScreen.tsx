@@ -1,3 +1,4 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
   View,
@@ -5,7 +6,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  Dimensions,
   Share,
   ImageBackground,
   Alert,
@@ -32,26 +32,18 @@ import logger from '../utils/logger';
 
 const PROXY_URL = 'https://cors-anywhere.herokuapp.com/';
 
-const { width: screenWidth } = Dimensions.get("window");
-
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  console.log('isTablet: ', isLandscape);
-  return isLandscape
-}
-
 const AudioScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const navigation = useNavigation();
-  const rawFile = useLocalSearchParams<{ 
-    url: string, 
-    title: string, 
-    playlist?: string, 
+  const rawFile = useLocalSearchParams<{
+    url: string,
+    title: string,
+    playlist?: string,
     currentIndex?: string,
-    category?: string 
+    category?: string
   }>();
-  
+
   // Memoize the file object to prevent unnecessary re-renders and effect triggers
   const file = useMemo(() => ({
     url: rawFile.url,
@@ -60,10 +52,10 @@ const AudioScreen = () => {
     currentIndex: rawFile.currentIndex,
     category: rawFile.category
   }), [
-    rawFile.url, 
-    rawFile.title, 
-    rawFile.playlist, 
-    rawFile.currentIndex, 
+    rawFile.url,
+    rawFile.title,
+    rawFile.playlist,
+    rawFile.currentIndex,
     rawFile.category
   ]);
   const [isFirstLoad, setIsFirstLoad] = useState(true);
@@ -72,9 +64,7 @@ const AudioScreen = () => {
   const [isFileDownloaded, setIsFileDownloaded] = useState(false);
   // State to hold the list of played songs and their positions
   const [playedSongs, setPlayedSongs] = useState<any[]>([]);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
+
   const isMobileWeb = useIsMobileWeb();
   const lastStorageUpdateRef = useRef(0);
 
@@ -94,7 +84,6 @@ const AudioScreen = () => {
       debugMode: logger.isDebugEnabled()
     }, 'AudioScreen');
   }, []);
-
 
   // Use the new TrackPlayer hook
   const {
@@ -144,46 +133,6 @@ const AudioScreen = () => {
     };
   }, []);
 
-  const onSetWidth = (width: number) => {
-    logger.debug('Width changed', { width, previousWidth: width }, 'AudioScreen');
-    setWidth(width);
-  };
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      logger.info('Orientation changed', {
-        from: orientation,
-        to: newOrientation,
-        newWidth,
-        newHeight,
-        aspectRatio,
-        previousAspectRatio
-      }, 'AudioScreen');
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange();
-    } else {
-      setOrientation(orientation);
-    }
-  };
 
   const shareAudioLink = async (url: string) => {
     logger.info('Sharing audio link', { url }, 'AudioScreen');
@@ -209,7 +158,6 @@ const AudioScreen = () => {
       logger.error('Error sharing audio link', { error: error instanceof Error ? error.message : String(error), url }, 'AudioScreen');
     }
   };
-
 
   const mailAudioLink = async (url: string) => {
     logger.info('Sharing audio link via mail/web', { url, hasNavigatorShare: !!navigator.share }, 'AudioScreen');
@@ -242,7 +190,6 @@ const AudioScreen = () => {
     }
   };
 
-
   const shareAudioFile = async (fileUri: string) => {
     logger.info('Sharing audio file', { fileUri }, 'AudioScreen');
     try {
@@ -271,7 +218,6 @@ const AudioScreen = () => {
     }
   };
 
-
   const muteSound = async () => {
     logger.info('Mute button pressed', { currentMuteState: isMuted, newMuteState: !isMuted }, 'AudioScreen');
     try {
@@ -284,49 +230,47 @@ const AudioScreen = () => {
   };
 
   const getStoredPosition = (url: string) => {
-    logger.info('Looking for saved position', { 
-      url, 
+    logger.info('Looking for saved position', {
+      url,
       playedSongsCount: playedSongs.length,
-      playedSongs: playedSongs.map((s: any) => ({ 
-        url: s.song?.url, 
+      playedSongs: playedSongs.map((s: any) => ({
+        url: s.song?.url,
         position: s.position,
-        title: s.song?.title 
+        title: s.song?.title
       }))
     }, 'AudioScreen');
-    
+
     // If playedSongs is not loaded yet, return 0 (start from beginning)
     if (playedSongs.length === 0) {
       logger.info('PlayedSongs not loaded yet, starting from beginning', { url }, 'AudioScreen');
       return 0;
     }
-    
+
     const playedSong = playedSongs.find((playedSong) => playedSong.song.url === url);
     if (playedSong && playedSong.position > 0) {
       // Convert from milliseconds to seconds for TrackPlayer
       const positionInSeconds = playedSong.position / 1000;
-      logger.info('Found saved position for track', { 
-        url, 
-        positionMs: playedSong.position, 
-        positionSeconds: positionInSeconds 
+      logger.info('Found saved position for track', {
+        url,
+        positionMs: playedSong.position,
+        positionSeconds: positionInSeconds
       }, 'AudioScreen');
       return positionInSeconds;
     }
-    
-    logger.info('No saved position found for track', { 
-      url, 
+
+    logger.info('No saved position found for track', {
+      url,
       foundSong: !!playedSong,
       songPosition: playedSong?.position || 0
     }, 'AudioScreen');
     return 0;
   };
 
-
-
   // Initialize playlist from parameters or fetch from category
   useEffect(() => {
     const initializePlaylist = async () => {
-      logger.info('Initializing playlist', { 
-        hasPlaylist: !!file.playlist, 
+      logger.info('Initializing playlist', {
+        hasPlaylist: !!file.playlist,
         hasCategory: !!file.category,
         currentIndex: file.currentIndex,
         playedSongsLoaded: playedSongs.length,
@@ -334,14 +278,14 @@ const AudioScreen = () => {
         hasUrl: !!file.url,
         hasTitle: !!file.title
       }, 'AudioScreen');
-      
+
       if (file.playlist) {
         // Use provided playlist
         const playlistData = JSON.parse(file.playlist);
         const startIndex = parseInt(file.currentIndex || '0');
-        logger.info('Loading provided playlist', { 
-          trackCount: playlistData.length, 
-          startIndex 
+        logger.info('Loading provided playlist', {
+          trackCount: playlistData.length,
+          startIndex
         }, 'AudioScreen');
         const savedPosition = getStoredPosition(file.url);
         await loadPlaylist(playlistData, startIndex, savedPosition);
@@ -367,13 +311,13 @@ const AudioScreen = () => {
           });
 
           const categoryFiles = categorizedFiles.filter((fileItem: any) => fileItem.category === file.category);
-          
+
           // getAllFiles supplies the same book sequence used by FilesScreen.
-          
+
           // Find current track index
           const currentIdx = categoryFiles.findIndex((track: any) => track.url === file.url);
           const startIndex = currentIdx >= 0 ? currentIdx : 0;
-          
+
           logger.info('Track index calculation', {
             selectedUrl: file.url,
             selectedTitle: file.title,
@@ -382,10 +326,10 @@ const AudioScreen = () => {
             totalTracks: categoryFiles.length,
             allTracks: categoryFiles.map((t: any, idx: number) => ({ index: idx, title: t.title, url: t.url }))
           }, 'AudioScreen');
-          
+
           const savedPosition = getStoredPosition(file.url);
           await loadPlaylist(categoryFiles, startIndex, savedPosition);
-          
+
           logger.info('Playlist initialized from category', {
             totalTracks: categoryFiles.length,
             currentIndex: startIndex,
@@ -394,27 +338,27 @@ const AudioScreen = () => {
             tracks: categoryFiles.map((t: any) => t.title)
           }, 'AudioScreen');
         } catch (error) {
-          logger.error('Error fetching playlist from category', { 
-            error: error instanceof Error ? error.message : String(error), 
-            category: file.category 
+          logger.error('Error fetching playlist from category', {
+            error: error instanceof Error ? error.message : String(error),
+            category: file.category
           }, 'AudioScreen');
         }
       } else if (file.url && file.title) {
         // Single track mode - no playlist, no category (e.g., from DayScreen)
-        logger.info('Loading single track (no playlist/category)', { 
-          url: file.url, 
-          title: file.title 
+        logger.info('Loading single track (no playlist/category)', {
+          url: file.url,
+          title: file.title
         }, 'AudioScreen');
-        
+
         try {
           const savedPosition = getStoredPosition(file.url);
           await loadTrack(file.url, file.title, true, savedPosition);
-          logger.info('Single track loaded successfully', { 
-            title: file.title, 
-            savedPosition 
+          logger.info('Single track loaded successfully', {
+            title: file.title,
+            savedPosition
           }, 'AudioScreen');
         } catch (error) {
-          logger.error('Error loading single track', { 
+          logger.error('Error loading single track', {
             error: error instanceof Error ? error.message : String(error),
             url: file.url,
             title: file.title
@@ -434,8 +378,6 @@ const AudioScreen = () => {
     initializePlaylist();
   }, [file.url, file.title, file.playlist, file.currentIndex, file.category]);
 
-
-
   // Track loading is now handled by the useTrackPlayer hook
 
   const fileRef = useRef(file);
@@ -447,8 +389,6 @@ const AudioScreen = () => {
     playlistRef.current = playlist;
     currentIndexRef.current = currentIndex;
   }, [file, playlist, currentIndex]);
-
-
 
   useEffect(() => {
     console.log('Played songs:', playedSongs);
@@ -470,7 +410,6 @@ const AudioScreen = () => {
   //   restorePosition();
   // }, [file]);
 
-
   useEffect(() => {
     const loadPlayedSongs = async () => {
       logger.info('Loading played songs from storage', {}, 'AudioScreen');
@@ -479,12 +418,12 @@ const AudioScreen = () => {
         if (jsonValue !== null) {
           const newPlayedSongs = JSON.parse(jsonValue);
           if (JSON.stringify(newPlayedSongs) !== JSON.stringify(playedSongs)) {
-            logger.info('Played songs loaded from storage', { 
+            logger.info('Played songs loaded from storage', {
               songCount: newPlayedSongs.length,
-              songs: newPlayedSongs.map((s: any) => ({ 
-                title: s.song?.title, 
-                url: s.song?.url, 
-                position: s.position 
+              songs: newPlayedSongs.map((s: any) => ({
+                title: s.song?.title,
+                url: s.song?.url,
+                position: s.position
               }))
             }, 'AudioScreen');
             setPlayedSongs(newPlayedSongs);
@@ -493,8 +432,8 @@ const AudioScreen = () => {
           logger.info('No played songs found in storage', {}, 'AudioScreen');
         }
       } catch (e) {
-        logger.error('Error loading played songs from storage', { 
-          error: e instanceof Error ? e.message : String(e) 
+        logger.error('Error loading played songs from storage', {
+          error: e instanceof Error ? e.message : String(e)
         }, 'AudioScreen');
       }
     };
@@ -503,102 +442,102 @@ const AudioScreen = () => {
   }, []);
 
   const updateState = throttle(async (currentPosition: number, forceSave = false) => {
-    logger.info('updateState called', { 
-      currentPosition, 
+    logger.info('updateState called', {
+      currentPosition,
       hasCurrentTrack: !!currentTrack,
       currentTrackTitle: (currentTrack as any)?.title,
       currentTrackUrl: (currentTrack as any)?.url,
       forceSave
     }, 'AudioScreen');
-    
+
     // Only save if we have a current track and position > 0
     if (!currentTrack || currentPosition <= 0) {
-      logger.info('Skipping save - no current track or position <= 0', { 
+      logger.info('Skipping save - no current track or position <= 0', {
         hasCurrentTrack: !!currentTrack,
-        currentPosition 
+        currentPosition
       }, 'AudioScreen');
       return;
     }
 
     // Convert position from seconds to milliseconds for compatibility with old data format
     const positionMillis = Math.floor(currentPosition * 1000);
-    
+
     // Compare to the value in our ref instead of state
     const lastUpdate = lastStorageUpdateRef.current;
     const timeSinceLastUpdate = Math.abs(positionMillis - lastUpdate);
-    
+
     // Save immediately if forced, or if it's the first save (position > 0 but lastUpdate is 0), or every 10 seconds
     const shouldSave = forceSave || (lastUpdate === 0 && positionMillis > 0) || timeSinceLastUpdate >= 10000;
-    
-    logger.info('Checking if should save position', { 
-      positionMillis, 
-      lastUpdate, 
+
+    logger.info('Checking if should save position', {
+      positionMillis,
+      lastUpdate,
       timeSinceLastUpdate,
       shouldSave,
       isFirstSave: lastUpdate === 0 && positionMillis > 0
     }, 'AudioScreen');
-    
+
     if (shouldSave) { // Save immediately on first play, then every 10 seconds
       try {
         const jsonValue = await AsyncStorage.getItem('@playedSongs');
         let playedSongs = jsonValue ? JSON.parse(jsonValue) : [];
-        
-        logger.info('Retrieved played songs from storage', { 
+
+        logger.info('Retrieved played songs from storage', {
           existingCount: playedSongs.length,
           existingSongs: playedSongs.map((s: any) => ({ title: s.song?.title, url: s.song?.url }))
         }, 'AudioScreen');
-        
+
         // Create song object in the same format as the old implementation
         const songData = {
           title: (currentTrack as any)?.title || file.title,
           url: (currentTrack as any)?.url || file.url
         };
-        
+
         logger.info('Song data to save', songData, 'AudioScreen');
-        
+
         // Update or add the current song
         const songIndex = playedSongs.findIndex(
           (song: any) => song.song.url === songData.url
         );
-        
+
         const newSong = { song: songData, position: positionMillis };
-        
+
         if (songIndex !== -1) {
           playedSongs[songIndex] = newSong;
-          logger.info('Updated song position in storage', { 
-            title: songData.title, 
+          logger.info('Updated song position in storage', {
+            title: songData.title,
             position: positionMillis,
             songIndex,
             oldPosition: playedSongs[songIndex]?.position
           }, 'AudioScreen');
         } else {
           playedSongs.push(newSong);
-          logger.info('Added new song position to storage', { 
-            title: songData.title, 
+          logger.info('Added new song position to storage', {
+            title: songData.title,
             position: positionMillis,
             newTotalCount: playedSongs.length
           }, 'AudioScreen');
         }
-        
+
         await AsyncStorage.setItem('@playedSongs', JSON.stringify(playedSongs));
 
         // Update the ref immediately
         lastStorageUpdateRef.current = positionMillis;
 
-        logger.info('Position successfully saved to storage', { 
-          position: positionMillis, 
+        logger.info('Position successfully saved to storage', {
+          position: positionMillis,
           title: songData.title,
           totalSongsInStorage: playedSongs.length
         }, 'AudioScreen');
       } catch (error) {
-        logger.error('Error saving position to storage', { 
+        logger.error('Error saving position to storage', {
           error: error instanceof Error ? error.message : String(error),
           position: positionMillis,
           title: (currentTrack as any)?.title || file.title
         }, 'AudioScreen');
       }
     } else {
-      logger.info('Skipping save - not enough time elapsed', { 
+      logger.info('Skipping save - not enough time elapsed', {
         timeSinceLastUpdate,
         required: 30000
       }, 'AudioScreen');
@@ -607,19 +546,19 @@ const AudioScreen = () => {
 
   // Save track position data when position changes
   useEffect(() => {
-    logger.info('Position change effect triggered', { 
-      position, 
+    logger.info('Position change effect triggered', {
+      position,
       hasCurrentTrack: !!currentTrack,
       currentTrackTitle: (currentTrack as any)?.title,
       currentTrackUrl: (currentTrack as any)?.url
     }, 'AudioScreen');
-    
+
     if (position > 0 && currentTrack) {
       logger.info('Calling updateState from position change effect', { position }, 'AudioScreen');
       updateState(position);
     } else {
-      logger.info('Not calling updateState', { 
-        position, 
+      logger.info('Not calling updateState', {
+        position,
         hasCurrentTrack: !!currentTrack,
         reason: !currentTrack ? 'no current track' : 'position <= 0'
       }, 'AudioScreen');
@@ -628,13 +567,13 @@ const AudioScreen = () => {
 
   // Save position when track changes
   useEffect(() => {
-    logger.info('Track change effect triggered', { 
+    logger.info('Track change effect triggered', {
       hasCurrentTrack: !!currentTrack,
       currentTrackTitle: (currentTrack as any)?.title,
       currentTrackUrl: (currentTrack as any)?.url,
       position
     }, 'AudioScreen');
-    
+
     // Save position when currentTrack changes (track switch)
     if (position > 0 && currentTrack) {
       logger.info('Calling updateState from track change effect', { position }, 'AudioScreen');
@@ -645,12 +584,12 @@ const AudioScreen = () => {
   // Save final position when component unmounts
   useEffect(() => {
     return () => {
-      logger.info('Component unmount effect triggered', { 
-        position, 
+      logger.info('Component unmount effect triggered', {
+        position,
         hasCurrentTrack: !!currentTrack,
         currentTrackTitle: (currentTrack as any)?.title
       }, 'AudioScreen');
-      
+
       if (position > 0 && currentTrack) {
         logger.info('Saving final position on unmount', { position }, 'AudioScreen');
         // Save immediately on unmount
@@ -669,13 +608,13 @@ const AudioScreen = () => {
         hasCurrentTrack: !!currentTrack,
         currentTrackTitle: (currentTrack as any)?.title
       }, 'AudioScreen');
-      
+
       if (position > 0 && currentTrack) {
         // Force save position immediately
         updateState.cancel(); // Cancel any pending throttled calls
         updateState(position, true);
       }
-      
+
       // Stop playback when navigating away
       if (isPlaying) {
         logger.info('Stopping playback due to back button press', {}, 'AudioScreen');
@@ -687,10 +626,10 @@ const AudioScreen = () => {
     const unsubscribe = navigation.addListener('beforeRemove', (e) => {
       // Prevent default behavior of leaving the screen
       e.preventDefault();
-      
+
       // Handle the back press
       handleBackPress();
-      
+
       // Allow navigation to continue
       navigation.dispatch(e.data.action);
     });
@@ -700,32 +639,32 @@ const AudioScreen = () => {
 
   const handleTrackCompletion = async () => {
     if (playlist?.length > 0 && currentIndex < playlist.length - 1) {
-      logger.info('Handling track completion - auto-advancing', { 
-        currentIndex, 
+      logger.info('Handling track completion - auto-advancing', {
+        currentIndex,
         playlistLength: playlist?.length || 0
       }, 'AudioScreen');
       goToNextTrack();
     } else {
-      logger.info('Track completed but no next track available', { 
-        currentIndex, 
+      logger.info('Track completed but no next track available', {
+        currentIndex,
         playlistLength: playlist?.length || 0
       }, 'AudioScreen');
     }
   };
 
   const doGoToNextTrack = async () => {
-    logger.info('User requested next track', { 
-      currentIndex, 
+    logger.info('User requested next track', {
+      currentIndex,
       playlistLength: playlist?.length || 0
     }, 'AudioScreen');
     await goToNextTrack();
     // No need to navigate - the useTrackPlayer hook handles track changes
     // and the UI will update automatically through state changes
   };
-  
+
   const doGoToPreviousTrack = async () => {
-    logger.info('User requested previous track', { 
-      currentIndex, 
+    logger.info('User requested previous track', {
+      currentIndex,
       playlistLength: playlist?.length || 0
     }, 'AudioScreen');
     await goToPreviousTrack();
@@ -741,13 +680,10 @@ const AudioScreen = () => {
     return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
   };
 
-
-
-
   const getImageHeight = () => {
-    const isTabletDevice = isTablet();
+    const isTabletDevice = appLayout.isExpanded;
     let height;
-    
+
     if (isTabletDevice || Platform.OS === 'web') {
       if (orientation === 'LANDSCAPE') {
         if (isMobileWeb) {
@@ -761,7 +697,7 @@ const AudioScreen = () => {
     } else {
       height = orientation === 'LANDSCAPE' ? 160 : 260;
     }
-    
+
     logger.debug('Calculated image height', {
       height,
       width,
@@ -770,20 +706,20 @@ const AudioScreen = () => {
       platform: Platform.OS,
       isMobileWeb
     }, 'AudioScreen');
-    
+
     return height;
   }
 
   const getImageWidth = () => {
-    const imageWidth = (isTablet() || Platform.OS === 'web') ? getImageHeight() * 4 / 3 : width;
-    
+    const imageWidth = (appLayout.isExpanded || Platform.OS === 'web') ? getImageHeight() * 4 / 3 : width;
+
     logger.debug('Calculated image width', {
       width: imageWidth,
       height: getImageHeight(),
-      isTablet: isTablet(),
+      isTablet: appLayout.isExpanded,
       platform: Platform.OS
     }, 'AudioScreen');
-    
+
     return imageWidth;
   }
 
@@ -798,12 +734,12 @@ const AudioScreen = () => {
             platform: Platform.OS,
             timeout: Platform.OS === 'android' ? '20 seconds' : '15 seconds'
           }, 'AudioScreen');
-          
+
           // Force the loading to complete after timeout
           setIsFirstLoad(false);
         }
       }, Platform.OS === 'android' ? 20000 : 15000); // 20 seconds for Android, 15 for others
-      
+
       return () => clearTimeout(loadingTimeout);
     }
   }, [isLoading, file.title, file.url]);
@@ -824,7 +760,7 @@ const AudioScreen = () => {
     return (
       <View style={styles.musicContainer}>
         {/* Back Button */}
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.backButton}
           onPress={() => {
             logger.info('Back button pressed from fallback UI', {}, 'AudioScreen');
@@ -838,9 +774,9 @@ const AudioScreen = () => {
         <Text style={styles.loadingText}>
           Audio failed to load. Tap to retry.
         </Text>
-        
+
         <View style={styles.fallbackControls}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.retryButton}
             onPress={() => {
               logger.info('Retrying track load from fallback UI', {
@@ -855,7 +791,7 @@ const AudioScreen = () => {
 
           {/* Next Track Button */}
           {playlist && playlist.length > 0 && currentIndex < playlist.length - 1 && (
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.nextButton}
               onPress={() => {
                 logger.info('Next track button pressed from fallback UI', {
@@ -874,7 +810,7 @@ const AudioScreen = () => {
   }
 
   return (
-    <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+    <GuageView>
       <ImageBackground
         source={orientation === 'PORTRAIT'
           ? require('../assets/images/1798742_10202693562240691_5596557541863920908_njpg.png')
@@ -958,10 +894,10 @@ const AudioScreen = () => {
                   value={position}
                   maximumValue={duration}
                   onSlidingComplete={async (value) => {
-                    logger.info('User seeking to position', { 
-                      from: position, 
-                      to: value, 
-                      title: (currentTrack as any)?.title || file.title || 'Unknown' 
+                    logger.info('User seeking to position', {
+                      from: position,
+                      to: value,
+                      title: (currentTrack as any)?.title || file.title || 'Unknown'
                     }, 'AudioScreen');
                     await seekTo(value);
                     if (value > 0 && currentTrack) {
@@ -1057,9 +993,9 @@ const AudioScreen = () => {
                           const total = parseInt(contentLength || '0', 10);
                           let loaded = 0;
 
-                          logger.info('Web download started', { 
-                            totalSize: total, 
-                            url: currentUrl 
+                          logger.info('Web download started', {
+                            totalSize: total,
+                            url: currentUrl
                           }, 'AudioScreen');
 
                           const reader = response.body!.getReader();
@@ -1086,17 +1022,17 @@ const AudioScreen = () => {
 
                           window.URL.revokeObjectURL(blobUrl);
 
-                          logger.info('Web download completed successfully', { 
-                            title: currentTitle, 
-                            totalSize: total 
+                          logger.info('Web download completed successfully', {
+                            title: currentTitle,
+                            totalSize: total
                           }, 'AudioScreen');
                           setIsFileDownloaded(true);
                           setDownloadProgress(1);
                         } catch (error) {
-                          logger.error('Web download failed', { 
-                            error: error instanceof Error ? error.message : String(error), 
-                            url: currentUrl, 
-                            title: currentTitle 
+                          logger.error('Web download failed', {
+                            error: error instanceof Error ? error.message : String(error),
+                            url: currentUrl,
+                            title: currentTitle
                           }, 'AudioScreen');
                           Alert.alert('Download Failed', 'There was an error downloading the file.');
                           setDownloadProgress(0);
@@ -1128,8 +1064,8 @@ const AudioScreen = () => {
                           {},
                           (downloadProgress) => {
                             const progress = downloadProgress.totalBytesWritten / downloadProgress.totalBytesExpectedToWrite;
-                            logger.debug('Native download progress', { 
-                              progress: progress * 100, 
+                            logger.debug('Native download progress', {
+                              progress: progress * 100,
                               bytesWritten: downloadProgress.totalBytesWritten,
                               totalBytes: downloadProgress.totalBytesExpectedToWrite
                             }, 'AudioScreen');
@@ -1140,18 +1076,18 @@ const AudioScreen = () => {
                         try {
                           const result = await downloadResumable.downloadAsync();
                           if (result?.uri) {
-                            logger.info('Native download completed successfully', { 
-                              uri: result.uri, 
-                              title: currentTitle 
+                            logger.info('Native download completed successfully', {
+                              uri: result.uri,
+                              title: currentTitle
                             }, 'AudioScreen');
                             Alert.alert('Download Complete', `Finished downloading to ${result.uri}`);
                             setIsFileDownloaded(true);
                           }
                         } catch (e) {
-                          logger.error('Native download failed', { 
-                            error: e instanceof Error ? e.message : String(e), 
-                            url: currentUrl, 
-                            title: currentTitle 
+                          logger.error('Native download failed', {
+                            error: e instanceof Error ? e.message : String(e),
+                            url: currentUrl,
+                            title: currentTitle
                           }, 'AudioScreen');
                         }
                       }}
@@ -1169,7 +1105,6 @@ const AudioScreen = () => {
     </GuageView >
   );
 };
-
 
 const styles = StyleSheet.create({
   safeArea: {
@@ -1208,7 +1143,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   slider: {
-    width: screenWidth * 0.9, // Set the width as needed
+    width: '90%', // Set the width as needed
     height: 40, // Set the height as needed
     marginBottom: 20, // Set the margin as needed
   },
@@ -1216,7 +1151,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     fontSize: 24,
     fontWeight: "bold",
-    width: screenWidth * 2, // Change paddingHorizontal to width and multiply by 2
+    width: '100%', // Change paddingHorizontal to width and multiply by 2
     textAlign: "center",
     zIndex: 1,
     top: -70, // Adjust the position to be above the button
@@ -1225,7 +1160,7 @@ const styles = StyleSheet.create({
   timeContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    width: screenWidth * 0.9, // Set the width to be the same as the slider's width
+    width: '90%', // Set the width to be the same as the slider's width
     bottom: 30,
   },
   button: {
@@ -1243,7 +1178,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-around",
     alignItems: "center",
-    width: screenWidth,
+    width: '100%',
   },
   muteButton: {
     justifyContent: "center",

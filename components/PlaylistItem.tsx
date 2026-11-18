@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, Dimensions, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import { View, Text, StyleSheet, Image, ViewStyle, TextStyle, ImageStyle } from 'react-native';
 import { Link } from 'expo-router'
 
 interface PlaylistItemProps {
@@ -14,10 +14,10 @@ interface PlaylistItemProps {
   lastModifiedStyle?: TextStyle;
 }
 
-const PlaylistItem: React.FC<PlaylistItemProps> = ({ 
+const PlaylistItem: React.FC<PlaylistItemProps> = ({
   title,
    lastModified,
-    thumbnail, 
+    thumbnail,
     id,
   containerStyle,
   imageStyle,
@@ -31,7 +31,7 @@ const PlaylistItem: React.FC<PlaylistItemProps> = ({
       <View style={[styles.textContainer, textContainerStyle]}>
         <Text style={[styles.title, titleStyle]}>{title}</Text>
         <Text style={[styles.lastModified, lastModifiedStyle]}>Last Modified: {lastModified.split("T")[0]}</Text>
-        <Text style={[styles.lastModified, lastModifiedStyle]}>{lastModified.split("T")[1].split(":").slice(0, -1).join(":")}</Text> 
+        <Text style={[styles.lastModified, lastModifiedStyle]}>{lastModified.split("T")[1].split(":").slice(0, -1).join(":")}</Text>
       </View>
     </View>
   );
@@ -45,16 +45,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
-    width: Dimensions.get('window').width / 2.2,
-    height: Dimensions.get('window').height / 9,
+    flex: 1,
+    minWidth: 0,
+    minHeight: 90,
+    aspectRatio: 16 / 9,
     borderRadius: 5,
     marginRight: 10,
   },
   textContainer: {
     justifyContent: 'flex-start',
     marginRight: 10,
-    width: Dimensions.get('window').width / 2.2,
-    height: Dimensions.get('window').height / 9,
+    flex: 1,
+    minWidth: 0,
+    minHeight: 90,
   },
   title: {
     fontSize: 16,
