@@ -24,7 +24,7 @@ fs.writeFileSync(babelBackupPath, babelConfigContent);
 fs.writeFileSync(gradleBackupPath, gradlePropertiesContent);
 
 // Update dependencies for Android compatibility
-packageJson.dependencies['react-native-reanimated'] = '~3.16.1';
+packageJson.dependencies['react-native-reanimated'] = '~3.17.4';
 // Temporarily remove react-native-worklets for Android builds due to compatibility issues
 delete packageJson.dependencies['react-native-worklets'];
 
@@ -52,7 +52,9 @@ let updatedBabelConfig = babelConfigContent.replace(
 // Update gradle.properties to enable new architecture for Android
 let updatedGradleProperties = gradlePropertiesContent
   .replace(/newArchEnabled=false/g, 'newArchEnabled=true')
-  .replace(/RCT_NEW_ARCH_ENABLED=false/g, 'RCT_NEW_ARCH_ENABLED=true');
+  .replace(/RCT_NEW_ARCH_ENABLED=false/g, 'RCT_NEW_ARCH_ENABLED=true')
+  .replace(/hermesEnabled=false/g, 'hermesEnabled=true')
+  .replace(/react\.enableSoCleanup=false/g, 'react.enableSoCleanup=true');
 
 // Write updated files
 fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
@@ -60,11 +62,11 @@ fs.writeFileSync(babelConfigPath, updatedBabelConfig);
 fs.writeFileSync(gradlePropertiesPath, updatedGradleProperties);
 
 console.log('✅ Android build preparation complete:');
-console.log('  - react-native-reanimated: ~3.16.1');
+console.log('  - react-native-reanimated: ~3.17.4');
 console.log('  - react-native-worklets: REMOVED (incompatible with RN 0.79.5)');
 console.log('  - @babel/plugin-transform-optional-chaining: ADDED');
 console.log('  - @babel/plugin-proposal-nullish-coalescing-operator: ADDED');
 console.log('  - @babel/plugin-transform-template-literals: ADDED');
 console.log('  - babel.config.js: updated with required plugins');
-console.log('  - gradle.properties: new architecture ENABLED');
+  console.log('  - gradle.properties: new architecture ENABLED, Hermes ENABLED');
 console.log('  - Original files backed up to *.backup');

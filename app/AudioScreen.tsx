@@ -368,8 +368,7 @@ const AudioScreen = () => {
 
           const categoryFiles = categorizedFiles.filter((fileItem: any) => fileItem.category === file.category);
           
-          // Don't sort - keep the same order as FilesScreen (database order)
-          // This ensures consistent play order between FilesScreen and AudioScreen
+          // getAllFiles supplies the same book sequence used by FilesScreen.
           
           // Find current track index
           const currentIdx = categoryFiles.findIndex((track: any) => track.url === file.url);
