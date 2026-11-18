@@ -27,6 +27,19 @@ it('retains cold/warm links, notification launch data, and Expo lifecycle forwar
   }
 });
 
+it('seeds Expo Router cold links before starting JS and upgrades existing generated delegates', () => {
+  const source = addSceneSupport(template);
+  const startup = source.indexOf('factory.startReactNative(');
+  for (const callback of ['self.scene(scene, openURLContexts: [context])', 'self.scene(scene, continue: activity)']) {
+    expect(source.indexOf(callback)).toBeGreaterThan(0);
+    expect(source.indexOf(callback)).toBeLessThan(startup);
+  }
+  const oldSource = source
+    .replace('\n      self.scene(scene, openURLContexts: [context])', '')
+    .replace('\n      self.scene(scene, continue: activity)', '');
+  expect(addSceneSupport(oldSource)).toBe(source);
+});
+
 it('registers the scene class while preserving other scene roles and app configuration', () => {
   const info = { UIBackgroundModes: ['audio', 'fetch'], UIApplicationSceneManifest: {
     UISceneConfigurations: { CPTemplateApplicationSceneSessionRoleApplication: [{ UISceneConfigurationName: 'CarPlay' }] },
