@@ -54,6 +54,11 @@ with (output / 'compile.log').open('w') as log:
 subprocess.run(['codesign', '--force', '--sign', '-', str(app)], check=True, capture_output=True)
 subprocess.run(['xcrun', 'simctl', 'terminate', options.device, identifier], capture_output=True)
 subprocess.run(['xcrun', 'simctl', 'install', options.device, str(app)], check=True)
+container = Path(subprocess.check_output(['xcrun', 'simctl', 'get_app_container', options.device, identifier, 'data'], text=True).strip())
+result_path = container / 'Documents/carplay-native-result.json'
+# A crash or failed launch must never reuse a prior successful test result.
+result_path.unlink(missing_ok=True)
+(container / 'Documents/carplay-native-trace.txt').unlink(missing_ok=True)
 try:
     run = subprocess.run(['xcrun', 'simctl', 'launch', '--console', options.device, identifier],
         text=True, capture_output=True, timeout=45)
@@ -62,8 +67,6 @@ except subprocess.TimeoutExpired as error:
     raw = (error.stdout or b'') + (error.stderr or b'')
     (output / 'run.log').write_bytes(raw if isinstance(raw, bytes) else raw.encode())
     subprocess.run(['xcrun', 'simctl', 'terminate', options.device, identifier], capture_output=True)
-container = Path(subprocess.check_output(['xcrun', 'simctl', 'get_app_container', options.device, identifier, 'data'], text=True).strip())
-result_path = container / 'Documents/carplay-native-result.json'
 if not result_path.exists():
     raise RuntimeError('Native app did not produce a result; inspect ' + str(output / 'run.log'))
 shutil.copy2(result_path, root / 'verification/carplay-native-result.json')
