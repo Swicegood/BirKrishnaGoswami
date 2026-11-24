@@ -51,7 +51,7 @@
     "@react-native-firebase/messaging": "^19.0.1",
     "@react-navigation/drawer": "^7.3.9",
     "@react-navigation/native": "^7.0.0",
-    "@rntp/player": "^5.9.2",
+    "@rntp/player": "5.9.2",
     "@types/axios": "^0.14.0",
     "axios": "^1.6.7",
     "cors": "^2.8.5",

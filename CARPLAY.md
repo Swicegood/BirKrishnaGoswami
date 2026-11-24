@@ -1,0 +1,51 @@
+# CarPlay audio support
+
+This is separate development on `carplay-audio`, based on Duo commit `90cd9d5`. The approved 1.6.1 build 45, App Store settings, distribution, source checkout, signing credentials, and shared installed dependencies were not changed. No app was uploaded or submitted, and Apple was not contacted. A new version/build must be chosen before any future distribution; the existing app version fields were deliberately retained for local development.
+
+## Behavior
+
+CarPlay offers **By Book** and **All Audio**, using the same public audio catalog, logical folder aliases, original stream URLs, and corrected book chapter order as the phone app. Folder paths are compressed into readable labels to keep the navigation stack within four item levels. The JS tree uses range folders for large collections; native Previous Page/Next Page rows adapt to `CPListTemplate.maximumItemCount` without adding stack levels. Vehicle restriction changes rebuild the lists at the new limit. Extremely restrictive lists that permit fewer than three rows display a disabled explanation.
+
+Selecting a track starts the shared native player. The playback queue covers the entire selected book/folder or All Audio collection, including tracks on other browse pages. Native play/pause, next, previous, and seek commands are configured before any phone screen mounts. The phone player observes native queue changes. Connecting CarPlay first starts one React Native host in a hidden staging window; a later phone scene uses that same root. Disconnecting the car display removes observers and preserves playback.
+
+Catalog browsing is cached separately and can also reuse the phone's existing stale cache before a network request finishes. Network failure keeps a usable cached catalog; first-launch failure shows status and retries automatically. Audio remains streamed and needs network access unless already cached by the player. Loading the catalog does not start audio. Repeated identical refreshes preserve the current browse screen.
+
+The existing `@rntp/player` is pinned to 5.9.2. Its existing patch-package patch now also corrects the iOS disconnect selector, provides runtime list paging, and resolves full collection queues from each track's `extras.bkgQueueId`. These changes are applied to an isolated local copy while developing, so the approved release's shared node_modules are untouched.
+
+## Verification
+
+- Focused Jest suite: catalog reachability and ordering, aliases, stale/corrupt caches, timeouts and recovery, startup through `index.js`, plugin idempotence, scene manifests, and existing audio screen checks.
+- Live feed: all 3,952 tracks reachable in both tabs, 47 alias pairs, four item levels maximum. An existing public MP3 responded HTTP 200 with `audio/mpeg`.
+- Native simulator harness invokes the actual app CarPlay scene delegate and RNTP list handlers, native AudioPlayer, AVPlayerEngine, and UIKit/CarPlay templates. It verifies track 501 is reachable, original selection indexes, Next/Previous across pages, phone-after-CarPlay host reuse, disconnect/reconnect cleanup, changing the vehicle row limit from 12 to five, and actual local audio play/pause/resume. The simulated boundaries are the vehicle controller transport, React Native factory startup, and remote audio replaced by a local PCM fixture. The actual JS entry is verified separately by Jest.
+- An unsigned Release simulator build of the whole app verifies integration with Expo/React Native and the generated scenes. The complete Release app then started its actual React Native host on the dedicated simulator and persisted all 3,952 catalog tracks and 47 alias pairs. Xcode 27 requires the existing dependency compatibility steps below.
+- Full-project TypeScript checking has existing unrelated errors. CarPlay production source has no diagnostics; new tests are JavaScript to avoid adding missing Jest-type errors.
+
+Evidence is under ignored `verification/`: `carplay-jest.log`, `carplay-live-catalog-result.json`, `carplay-native-result.json`, `carplay-simulator-build.log`, `carplay-stream-probe.json`, `carplay-app-smoke-result.json`, `carplay-signing-precheck.json`, and `carplay-verification-summary.json`.
+
+## Reproduce locally
+
+Use the isolated checkout. With dependencies installed and patch-package applied:
+
+```sh
+CI=1 node node_modules/expo/bin/cli prebuild --platform ios --no-install
+pod install --project-directory=ios
+node scripts/prepare-carplay-ios.js
+```
+
+For the installed Xcode 27 toolchain, build a simulator destination with `IPHONEOS_DEPLOYMENT_TARGET=16.0`, `ONLY_ACTIVE_ARCH=YES`, `ARCHS=arm64`, `CODE_SIGNING_ALLOWED=NO`, `CODE_SIGNING_REQUIRED=NO`, and `GCC_PREPROCESSOR_DEFINITIONS='$(inherited) FMT_USE_CONSTEVAL=0'`. The preparation script only adjusts the generated local fmt 11 header so it respects this override. The Metro config supports external dependencies in linked worktrees.
+
+Run the focused Jest tests with `--runInBand --watch=false --watchman=false` and the `carPlay*`, iOS scene/adaptive plugin, and existing audio test files. Run `node scripts/test-carplay-catalog.js <feed.txt> <renames.txt>` to verify a real feed. With a dedicated booted simulator, run:
+
+```sh
+python3 scripts/test-carplay-native.py --device <SIMULATOR_UDID>
+```
+
+The native harness uses its own app ID (`com.isckon.bkg.carplay-native-tests`) and temporary app bundle. It does not install the production app on a physical device.
+
+## Remaining external gates
+
+The saved distribution provisioning profile does **not** contain `com.apple.developer.carplay-audio`. Apple entitlement approval and a matching provisioning profile are required before the app can appear in a real CarPlay environment. The source contains the intended entitlement and scene manifest; no Apple account changes were made. Entitlement requests, App ID/profile changes, uploads, review submissions, and releases require Jeff's approval.
+
+After obtaining that profile, verify on a physical iPhone and actual CarPlay head unit (or Device Hub's CarPlay Simulator): launch from the car with the phone app closed/locked, browse and select near the end of a large collection, cross page boundaries with Next/Previous, seek and pause/resume, unlock/open the phone and confirm the same queue, disconnect/reconnect, exercise network loss and navigation/phone-call audio interruptions, and change the vehicle's list restrictions. Physical locked-phone/background operation, sound routing, steering-wheel controls, Siri, and wireless reconnection are not established by the local harness. Device Hub computer control timed out during this task, so no visual CarPlay review is claimed.
+
+Apple references: [Preparing for CarPlay development](https://developer.apple.com/documentation/carplay/preparing-your-ios-app-for-carplay-development), [runtime row limits](https://developer.apple.com/documentation/carplay/cplisttemplate/maximumitemcount), [CarPlay Simulator testing](https://developer.apple.com/documentation/carplay/testing-your-app-in-carplay-simulator).

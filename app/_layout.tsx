@@ -6,7 +6,8 @@ import { SplashScreen, Stack, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, Platform } from 'react-native';
 import CustomHeaderMain from '../components/CustomHeaderMain';
-import TrackPlayer, { PlayerCommand } from '@rntp/player';
+import TrackPlayer from '@rntp/player';
+import { initializePlayer } from '../utils/playerSetup';
 import logger from '../utils/logger';
 import { registerBackgroundFetch, unregisterBackgroundFetch } from '../backgroundFetch';
 
@@ -60,23 +61,7 @@ export default function RootLayout() {
           return;
         }
 
-        TrackPlayer.setupPlayer({
-          contentType: 'speech',
-          handleAudioBecomingNoisy: true,
-          android: {
-            wakeMode: 'network',
-            taskRemovedBehavior: 'continue',
-          },
-        });
-
-        TrackPlayer.setCommands({
-          capabilities: [
-            PlayerCommand.PlayPause,
-            PlayerCommand.Next,
-            PlayerCommand.Previous,
-            PlayerCommand.Seek,
-          ],
-        });
+        initializePlayer();
 
         logger.info('TrackPlayer setup complete with background capabilities', { platform: Platform.OS }, 'TrackPlayer');
 

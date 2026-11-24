@@ -92,3 +92,6 @@ build-*
 package-lock.json
 log.txt
 scratch*
+
+# Local build and simulator verification artifacts
+/verification/

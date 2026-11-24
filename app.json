@@ -52,6 +52,7 @@
       "expo-font",
       "./plugins/withExifInterface",
       "./plugins/withHermesEnabled",
+      "./plugins/withIosCarPlay",
       "./plugins/withIosAdaptiveLayout",
       "./plugins/withIosSceneDelegate",
       [
