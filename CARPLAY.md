@@ -1,6 +1,6 @@
 # CarPlay audio support
 
-This is separate development on `carplay-audio`, based on Duo commit `90cd9d5`. The approved 1.6.1 build 45, App Store settings, distribution, source checkout, signing credentials, and shared installed dependencies were not changed. No app was uploaded or submitted, and Apple was not contacted. A new version/build must be chosen before any future distribution; the existing app version fields were deliberately retained for local development.
+This is separate development on `carplay-audio`, based on Duo commit `90cd9d5`. The approved 1.6.1 build 45, App Store settings, distribution, source checkout, signing credentials, and shared installed dependencies were not changed. During implementation, no app was uploaded or submitted and the agent did not contact Apple. The later entitlement-request status is recorded below. A new version/build must be chosen before any future distribution; the existing app version fields were deliberately retained for local development.
 
 ## Behavior
 
@@ -44,7 +44,7 @@ The native harness uses its own app ID (`com.isckon.bkg.carplay-native-tests`) a
 
 ## Remaining external gates
 
-The saved distribution provisioning profile does **not** contain `com.apple.developer.carplay-audio`. Apple entitlement approval and a matching provisioning profile are required before the app can appear in a real CarPlay environment. The source contains the intended entitlement and scene manifest; no Apple account changes were made. Entitlement requests, App ID/profile changes, uploads, review submissions, and releases require Jeff's approval.
+The saved distribution provisioning profile does **not** contain `com.apple.developer.carplay-audio`. Apple entitlement approval and a matching provisioning profile are required before the app can appear in a real CarPlay environment. The source contains the intended entitlement and scene manifest; no Apple account changes were made. Jeff has since reported submitting the entitlement request. App ID/profile changes, signing, uploads, review submissions, and releases remain on hold until actual entitlement availability is verified and any required approval is obtained.
 
 After obtaining that profile, verify on a physical iPhone and actual CarPlay head unit (or Device Hub's CarPlay Simulator): launch from the car with the phone app closed/locked, browse and select near the end of a large collection, cross page boundaries with Next/Previous, seek and pause/resume, unlock/open the phone and confirm the same queue, disconnect/reconnect, exercise network loss and navigation/phone-call audio interruptions, and change the vehicle's list restrictions. Physical locked-phone/background operation, sound routing, steering-wheel controls, Siri, and wireless reconnection are not established by the local harness. Device Hub computer control timed out during this task, so no visual CarPlay review is claimed.
 
@@ -52,4 +52,6 @@ Apple references: [Preparing for CarPlay development](https://developer.apple.co
 
 ## Entitlement request follow-up — 2026-11-24
 
-Jeff authorized preparation and submission of the CarPlay audio entitlement request. The official Apple request page was opened in Safari and is currently blocked at **Sign in to Apple Developer**. No request was submitted and no receipt is available. The prepared description, verified app details, and continuation step are in [CARPLAY_ENTITLEMENT_REQUEST.md](CARPLAY_ENTITLEMENT_REQUEST.md). The account holder must sign in, and any personal Terms and Conditions acceptance must be completed by Jeff. This follow-up does not authorize build uploads, release/distribution changes, or App ID/profile changes.
+Jeff reports that he manually submitted Apple's CarPlay entitlement request on November 24. The form did not ask which app. Treat the request as already submitted and do not submit it again. The agent has not inspected a receipt, the actual submitted answers, or actual entitlement availability. The previous Apple sign-in blocker is historical and is no longer a step to resume.
+
+Entitlement configuration, App ID/profile changes, signing, uploads, and distribution changes remain on hold pending verified entitlement availability and any required approval. No automatic monitoring was created and Safari was not reopened. Approved build 45 and its distribution remain untouched. The prepared content and current status are preserved in [CARPLAY_ENTITLEMENT_REQUEST.md](CARPLAY_ENTITLEMENT_REQUEST.md) and `verification/carplay-entitlement-request-status.json`.

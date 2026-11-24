@@ -1,8 +1,10 @@
-# CarPlay audio entitlement request — prepared, not submitted
+# CarPlay audio entitlement request — submitted by Jeff
 
-Status as of 2026-11-24: Jeff authorized preparation and submission of this request. Apple's official CarPlay URL opened in Safari and redirected to **Sign in to Apple Developer**. The account holder must sign in before the form is accessible. No form fields were entered, no Submit action occurred, and no receipt or request number exists. No terms were accepted.
+Current status, 2026-11-24: Jeff reports that he manually submitted Apple's CarPlay entitlement request today. Treat the request as already submitted and **do not submit it again**. Jeff reports that the form did not ask which app. No confirmation receipt or entitlement availability has been independently inspected by the agent, and the actual submitted answers are not recorded here.
 
-## Verified request details
+The earlier sign-in blocker is historical: the agent had stopped at Apple's sign-in page before Jeff completed submission himself. Safari does not need to be reopened for this update.
+
+## Local target-app reference
 
 | Field | Prepared value |
 | --- | --- |
@@ -16,7 +18,7 @@ Status as of 2026-11-24: Jeff authorized preparation and submission of this requ
 | App Store URL | https://apps.apple.com/us/app/bir-krishna-goswami/id6483929882 |
 | Official request URL | https://developer.apple.com/contact/carplay/ |
 
-Use the organization and contact information verified in Jeff's Apple Developer account after sign-in. The authenticated form and its exact field labels have not been inspected; the text below is prepared content, not a record of submitted fields.
+These details identify the intended local app. Because Jeff reports that the form did not ask which app, this table does not establish that Apple tied the request to app ID 6483929882 or enabled any capability for it. The text below is the previously prepared content; it is not a record of the actual submitted answers.
 
 ## Prepared app description and CarPlay use case
 
@@ -26,11 +28,11 @@ The CarPlay interface provides By Book and All Audio browsing using native CarPl
 
 The proposed CarPlay experience is limited to audio browsing and playback. The phone app's video, photo, blog, and news features are not presented in the CarPlay interface. A separate implementation has passed local catalog, native handler/AVPlayer, and Release simulator checks. We are seeking the entitlement to proceed with validation on a physical iPhone and CarPlay system.
 
-## Continuation
+## Hold and next step
 
-Jeff should sign in to Apple Developer in the Safari tab currently showing the sign-in page, using the account associated with the existing app and expected team above. After sign-in, continue this same task to inspect and fill Apple's actual form from this prepared content. If Apple requires personal acceptance of Terms and Conditions or an account-holder attestation, stop for Jeff to perform that step. Once submission is permitted, preserve Apple's confirmation/status and request number before claiming success.
+The entitlement request is already submitted. Do not repeat submission or reopen Safari for that purpose. Actual CarPlay entitlement availability remains unverified. Hold entitlement configuration, App ID/profile changes, signing, uploads, and distribution changes until that availability is verified and any required approval is obtained.
 
-This authorization covers the entitlement request only. Approved iOS 1.6.1 build 45, build uploads, App Store submissions, release/distribution settings, App ID capabilities, and provisioning profiles remain unchanged.
+Approved iOS 1.6.1 build 45 and its distribution remain untouched. No automatic availability monitoring has been created.
 
 ## Sources and evidence
 
