@@ -50,6 +50,7 @@
       "expo-router",
       "expo-font",
       "./plugins/withExifInterface",
+      "./plugins/withAndroidAuto",
       [
         "expo-build-properties",
         {

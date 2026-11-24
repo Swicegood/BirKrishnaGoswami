@@ -1,3 +1,4 @@
+import { refreshAndroidAutoCatalog } from '../services/androidAuto';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
@@ -79,6 +80,8 @@ export default function RootLayout() {
             PlayerCommand.Seek,
           ],
         });
+
+        void refreshAndroidAutoCatalog();
 
         logger.info('TrackPlayer setup complete with background capabilities', { platform: Platform.OS }, 'TrackPlayer');
 

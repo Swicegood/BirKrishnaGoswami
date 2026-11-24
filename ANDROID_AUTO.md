@@ -1,0 +1,73 @@
+# Android Auto local development
+
+Branch: `feature/android-auto`, based on `6f6b535`. Worktree: `/Users/jaga/BKGOneStopShop-android-auto`.
+The original `/Users/jaga/BKGOneStopShop` checkout and its uncommitted phone/iOS changes were left intact.
+No Google Play upload, submission, or release is part of this work.
+
+## Behavior
+
+Android Auto discovers the existing RNTP MediaLibraryService through the generated manifest and media-app descriptor.
+Its root contains **Recent audio** and **Audio library**. The library covers the bundled 3,952-track snapshot in 105 book/topic folders. Large folders are divided into pages of at most 60 tracks. Selecting a track loads its playable siblings as the native queue; play/pause, next/previous, and seeking use RNTP's existing native media session.
+
+`BkgAutoCatalog.initialize` runs in Application.onCreate before any Activity or media service can start. It seeds RNTP's persisted browse tree and initial speech/transport configuration on a fresh installation, including offline browsing. Audio streams require network access. On phone launch, a successful catalog refresh replaces the seed; failed/empty responses leave the working native catalog in place. Browsing updates do not replace the current phone queue or start playback. iOS and web do not publish this Android catalog.
+
+RNTP is pinned to 5.9.2 because the native seed uses its persisted `TrackPlayerPrefs`/`browse_tree` schema. Recheck that contract and the native tests before upgrading. Catalog URLs remain the real audio URLs even when display names/folders are remapped. Ananda Vrindavan Campu uses its chapter/part suffix order, matching the existing phone correction; other folders use natural title order.
+
+## Reproduce locally
+
+Use Node and the installed Android SDK, with Android Studio's bundled Java runtime. The existing checkout's node_modules is currently symlinked into this worktree; a clean checkout can use `npm install` instead. Generated `android/` files and build artifacts are ignored; all production changes are in Expo configuration, plugin source, the catalog builder, and the launch-time refresh.
+
+```sh
+npm run test:android-auto
+node scripts/update-android-auto-catalog.js   # optional: refresh bundled public snapshot
+CI=1 npx expo prebuild --platform android --no-install
+node scripts/prepare-android-auto-tests.js
+cd android
+JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' \
+ANDROID_HOME=/Users/jaga/Library/Android/sdk \
+./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest -PreactNativeArchitectures=arm64-v8a \
+  '-Dorg.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g' --max-workers=2
+```
+
+This produces a local debug-key-signed release-mode APK and a separate instrumentation APK. It does not run EAS or contact Google Play for publishing. The arm64 APK can run on a Pixel 3. The app's minimum Android API remains 24; current Android Auto requirements are stricter.
+
+Install only on an isolated emulator or intended test device. A debug-signed APK cannot replace a production-signed install. Preserve real-device app data. Use a dedicated test device, or build with a different application ID if a production-signed install already exists; do not uninstall the user's existing app as a workaround.
+
+```sh
+adb -s DEVICE install -r android/app/build/outputs/apk/release/app-release.apk
+adb -s DEVICE install -r android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+# On a fresh test install, before opening the phone Activity:
+adb -s DEVICE shell am instrument -w \
+  com.iskcon.birkrishnagoswami.test/com.iskcon.birkrishnagoswami.BkgAutoInstrumentation
+# For offline browse-only testing, disconnect networking, then:
+adb -s DEVICE shell am instrument -w -e mode browse \
+  com.iskcon.birkrishnagoswami.test/com.iskcon.birkrishnagoswami.BkgAutoInstrumentation
+```
+
+To select another folder/page, add `-e folder 'bkg:folder:Course / Bhagavad Gita' -e page 1` before the instrumentation component. Page indexes start at zero. `bkg:folder:Bhajans / Various Bhajans` page 1 exercises a one-track final page. Transport checks exercise seeking only when the native session advertises ACTION_SEEK_TO, and choose a point within the actual duration. Some source streams do not support native seeking; Android Auto must follow the session's available controls. A successful run prints PASS lines with no FAIL line.
+
+The instrumentation uses Android's real MediaBrowser/MediaController entry point, not JavaScript mocks. It checks service startup without an Activity, populated categories/folders, second-track selection, decoded-stream progress/duration, seeking, pause/resume, next/previous siblings, and Recent selection. It is a media-service test, not a visual Android Auto display test.
+
+## Pixel 3 / actual display acceptance
+
+1. Check the phone runs Android 11 or later and update Android Auto through its Play Store. Google currently requires Android 11+ for wired Android Auto. Confirm USB debugging/authorization when connecting it to the Mac.
+2. Enable Android Auto developer mode (tap version details 10 times), then **Unknown sources** for sideloaded media-app testing. No Play upload is needed.
+3. Connect by USB to a compatible head unit while parked, or enable **Start head unit server**, run `adb forward tcp:5277 tcp:5277`, and start `$ANDROID_HOME/extras/google/auto/desktop-head-unit` on the Mac.
+4. Open Bir Krishna Goswami on the car display; enter both categories, a small folder and a paged folder; choose a non-first track and verify audible playback/title, seek, next/previous, and pause/resume.
+5. Repeat after app process death/reconnect and after locking/backgrounding the phone. Verify offline browsing with a seeded catalog; streaming should recover after reconnecting network.
+6. Open the normal phone app, browse an audio folder, select a different track, and verify audio, navigation, lock-screen controls, resume position, and that returning from the car does not reset playback. Include a call/audio-focus interruption and disconnecting the car/headphones.
+
+References: [Google car-app testing](https://developer.android.com/training/cars/testing), [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu), [current Android Auto phone requirements](https://support.google.com/androidauto/answer/6348019).
+
+## Verification record
+
+Observed on 2026-11-24:
+
+- **Unit/mocked checks:** 10 tests passed across catalog completeness, pagination, stable IDs/real URLs, natural and corrected audiobook order, malformed/failed data, and Android-only publishing.
+- **Build:** local release-mode arm64 APK and separate instrumentation APK built successfully, including release lint. The first build exhausted Gradle's 512 MB metaspace during dependency lint; the documented 1 GB setting and two workers resolved it.
+- **Native emulator:** fresh app data with airplane mode enabled and Wi-Fi disabled exposed both root categories and all 105 folders before any phone Activity opened. The bundled 3,952 unique library URLs are checked in the unit suite. The native result shows the corrected Campu chapter/part order.
+- **Native streaming/controls:** selected non-first tracks, real stream progress/duration, correct sibling queues, seek on a seekable stream, pause/resume, next/previous, and Recent selection passed. Second-page selection in Course / Bhagavad Gita passed. A one-track final page in Bhajans / Various Bhajans played, paused/resumed, and switched to Recent; that source stream does not advertise ACTION_SEEK_TO, so the car has no native seek action for it.
+- **Phone smoke check:** Home → Audio → year → month → track opened and played normally. Pause and resume worked. The same track continued in the background and on foreground return, with native positions advancing from 41.136 to 69.562 seconds. The captured AndroidRuntime/ReactNativeJS error log was empty. These phone checks preceded the final car-only audiobook ordering correction; no phone player/UI code changed.
+- **Not yet verified:** a physical Pixel 3, audible output through a real car/DHU, visual Android Auto navigation, steering-wheel controls, calls/audio-focus interruptions, cable disconnect/reconnect, and stock Android 12 behavior. Only the isolated emulator was connected. Its Android Auto package is a stub (1.2.552680-stub); the Mac's Desktop Head Unit tool was installed, but a full Android Auto host is still needed. The emulator ran with audio output disabled, so native streaming progress is not a listening test.
+
+Local artifacts (ignored by Git) are in `artifacts/android-auto/`: final app/test APKs, SHA256SUMS.txt, unit-tests.txt, offline-cold-start.txt, native-playback.txt, native-paged-playback.txt, native-single-track-page.txt, phone screenshots, and phone media-session snapshots. All four final native result files contain PASS lines and no FAIL lines. The available emulator uses a Pixel 3 hardware profile with an Android 16 (API 36, SDK image package 36.1) arm64 image; it is not a Pixel 3 running its stock Android 12 software.
