@@ -59,3 +59,7 @@ Entitlement configuration, App ID/profile changes, signing, uploads, and distrib
 ## Account assignment verified — 2026-11-25
 
 Apple's confirmation email verifies account-level assignment of CarPlay Audio App (CarPlay framework). The intended App ID's capability and permitted distribution types remain unverified: the accessible developer portal opened to Sign in to Apple Developer. The existing distribution profile still lacks the CarPlay entitlement. No capability, profile, signing, App Store, or build 45 change was made. Read-only findings and the approval-gated fresh-provisioning plan are in [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).
+
+## App ID verified; profile-invalidation approval pending
+
+The portal now confirms CarPlay Audio availability for team `VVJY9GX35J`, explicit App ID `com.isckon.birkrishnagoswami`, with Ad hoc, App Store Connect, and Development provisioning support. CarPlay is still disabled on the saved App ID. Apple's confirmation requires invalidating and regenerating the App ID's existing profiles; automatic approval review rejected Confirm because that specific consequence was not explicitly approved. The pending confirmation is preserved and the user has been asked for that approval. No capability/profile/signing/App Store/build 45 change occurred. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).

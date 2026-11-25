@@ -40,3 +40,13 @@ The following are a plan only; none were executed:
 5. Choose an appropriate new build identifier only when a new device/distribution build is authorized. Validate the separate CarPlay build on an iPhone/head unit before any requested upload or release. No upload, App Store submission, or distribution action is part of this task.
 
 All capability, provisioning, signing, upload, and distribution changes remain on hold. Approved 1.6.1 build 45 remains untouched.
+
+## Signed-in verification completed; profile confirmation blocked
+
+The signed-in portal has now verified Jeff Swicegood's team `VVJY9GX35J` and the exact explicit App ID `com.isckon.birkrishnagoswami`. **CarPlay Audio App (CarPlay framework)** is available for it. Its information tooltip lists **Ad hoc, App Store Connect, and Development** provisioning support, with entitlement key `com.apple.developer.carplay-audio`. The saved capability was unchecked.
+
+The CarPlay checkbox was prepared and Save opened Apple's **Modify App Capabilities** confirmation. Apple states that adding/removing capabilities invalidates every provisioning profile containing this App ID and requires regeneration for future use. The Confirm action was rejected by automatic approval review because that specific profile-invalidation consequence had not been explicitly approved. The confirmation remains pending: no capability was saved, no existing profile was invalidated, and no replacement profile was created. The user has been asked explicitly whether to approve enabling CarPlay and invalidating/regenerating the App ID's profiles. Do not retry confirmation without materially new approval evidence.
+
+A read-only local precheck found zero valid signing identities and no connected physical iPhone identifiable in the current device inventory. The earlier signed Release simulator checks remain valid, but a future physical-device signing/test step will also need an appropriate existing signing identity and the intended registered iPhone. No new certificate, device registration, or signing setting was created or changed.
+
+Evidence: `verification/carplay-app-id-verified-pending-profile-approval.json`. Approved build 45, uploads, App Store state, and distribution remain unchanged.

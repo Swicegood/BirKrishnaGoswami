@@ -1,6 +1,6 @@
 # CarPlay audio entitlement request — submitted by Jeff
 
-Current status, 2026-11-25: Apple's confirmation email has been read and verifies account-level assignment of **CarPlay Audio App (CarPlay framework)**. The specific App ID's managed-capability availability, enabled state, and permitted distribution types remain unverified because the accessible portal view requires sign-in. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md) for evidence and minimal next steps. All configuration and signing changes remain on hold.
+Current status, 2026-11-25: Apple's confirmation email has been read and verifies account-level assignment of **CarPlay Audio App (CarPlay framework)**. Signed-in portal verification now confirms that the exact App ID has the capability available for Ad hoc, App Store Connect, and Development. It is not yet enabled: Apple requires profile invalidation and regeneration, and confirmation is blocked pending explicit approval of that consequence. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md) for evidence and minimal next steps. All configuration and signing changes remain on hold.
 
 History: Jeff manually submitted the request on November 24 and reported that the form did not ask which app. Treat it as already submitted and **do not submit it again**. The original submission answers and a request receipt were not inspected. The agent's earlier sign-in blocker before Jeff's manual submission is historical.
 
