@@ -55,3 +55,7 @@ Apple references: [Preparing for CarPlay development](https://developer.apple.co
 Jeff reports that he manually submitted Apple's CarPlay entitlement request on November 24. The form did not ask which app. Treat the request as already submitted and do not submit it again. The agent has not inspected a receipt, the actual submitted answers, or actual entitlement availability. The previous Apple sign-in blocker is historical and is no longer a step to resume.
 
 Entitlement configuration, App ID/profile changes, signing, uploads, and distribution changes remain on hold pending verified entitlement availability and any required approval. No automatic monitoring was created and Safari was not reopened. Approved build 45 and its distribution remain untouched. The prepared content and current status are preserved in [CARPLAY_ENTITLEMENT_REQUEST.md](CARPLAY_ENTITLEMENT_REQUEST.md) and `verification/carplay-entitlement-request-status.json`.
+
+## Account assignment verified — 2026-11-25
+
+Apple's confirmation email verifies account-level assignment of CarPlay Audio App (CarPlay framework). The intended App ID's capability and permitted distribution types remain unverified: the accessible developer portal opened to Sign in to Apple Developer. The existing distribution profile still lacks the CarPlay entitlement. No capability, profile, signing, App Store, or build 45 change was made. Read-only findings and the approval-gated fresh-provisioning plan are in [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).
