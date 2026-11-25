@@ -1,6 +1,6 @@
 # CarPlay audio entitlement request — submitted by Jeff
 
-Current status, 2026-11-25: Apple's confirmation email has been read and verifies account-level assignment of **CarPlay Audio App (CarPlay framework)**. Signed-in portal verification now confirms that the exact App ID has the capability available for Ad hoc, App Store Connect, and Development. It is not yet enabled: Apple requires profile invalidation and regeneration, and confirmation is blocked pending explicit approval of that consequence. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md) for evidence and minimal next steps. All configuration and signing changes remain on hold.
+Current status, 2026-11-25: Apple's confirmation email verifies account assignment of **CarPlay Audio App (CarPlay framework)**. After Jeff explicitly approved profile invalidation/regeneration, CarPlay was enabled for `com.isckon.birkrishnagoswami` in team `VVJY9GX35J`. Three existing profiles were regenerated. Browser download/content verification remains blocked; signing and distribution remain on hold. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).
 
 History: Jeff manually submitted the request on November 24 and reported that the form did not ask which app. Treat it as already submitted and **do not submit it again**. The original submission answers and a request receipt were not inspected. The agent's earlier sign-in blocker before Jeff's manual submission is historical.
 
@@ -18,7 +18,7 @@ History: Jeff manually submitted the request on November 24 and reported that th
 | App Store URL | https://apps.apple.com/us/app/bir-krishna-goswami/id6483929882 |
 | Official request URL | https://developer.apple.com/contact/carplay/ |
 
-These details identify the intended local app. Because Jeff reports that the form did not ask which app, this table does not establish that Apple tied the request to app ID 6483929882 or enabled any capability for it. The text below is the previously prepared content; it is not a record of the actual submitted answers.
+These details identify the intended local app. The form did not establish app-specific enablement; later signed-in portal verification and the approved activation confirmed it for this exact bundle identifier. The text below is the previously prepared content; it is not a record of the actual submitted answers.
 
 ## Prepared app description and CarPlay use case
 
@@ -30,7 +30,7 @@ The proposed CarPlay experience is limited to audio browsing and playback. The p
 
 ## Hold and next step
 
-The entitlement request is already submitted. Do not repeat submission or reopen Safari for that purpose. Account-level assignment is verified by Apple’s November 25 email; App ID eligibility and permitted distribution types remain unverified. Hold entitlement configuration, App ID/profile changes, signing, uploads, and distribution changes until that availability is verified and any required approval is obtained.
+The request is already submitted; do not repeat it. Account assignment, exact App ID eligibility, and allowed provisioning channels are verified. Approved capability activation and profile regeneration are complete. Download the regenerated profiles and inspect their contents before a later authorized signing/device-test step. No upload, submission, or release is authorized.
 
 Approved iOS 1.6.1 build 45 and its distribution remain untouched. No automatic availability monitoring has been created.
 
