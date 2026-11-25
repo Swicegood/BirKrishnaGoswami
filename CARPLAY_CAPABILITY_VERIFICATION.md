@@ -1,6 +1,6 @@
 # CarPlay capability verification — November 25, 2026
 
-Apple's November 25 email confirms that **CarPlay Audio App (CarPlay framework)** was assigned to Jeff's account and may be configured for eligible apps. This account-level decision is verified from the email. It does not identify a particular App ID, team ID, or permitted distribution channels. No request should be submitted again.
+Apple's November 25 email confirms that **CarPlay Audio App (CarPlay framework)** was assigned to Jeff's account and may be configured for eligible apps. The account decision is verified from the email. Subsequent signed-in portal verification also confirmed the exact App ID and its permitted provisioning channels; the remaining blocker is explicit approval of profile invalidation. No request should be submitted again.
 
 ## Verified status and exact blocker
 
@@ -8,22 +8,18 @@ Apple's November 25 email confirms that **CarPlay Audio App (CarPlay framework)*
 | --- | --- |
 | Intended local app | Bir Krishna Goswami, Apple app ID `6483929882` |
 | Explicit bundle identifier | `com.isckon.birkrishnagoswami` in app.json, generated Xcode target, and existing profile |
-| Expected team | `VVJY9GX35J`, verified from the existing provisioning profile; not independently verified in the portal |
+| Developer team | Jeff Swicegood — `VVJY9GX35J`, verified in the signed-in portal |
 | Account-level CarPlay Audio assignment | Confirmed by Apple Developer email dated November 25, 2026, 16:56 UTC |
-| Intended App ID's portal record | Not accessible in an authenticated view |
-| Managed capability available/enabled for that App ID | Not yet verified |
-| Permitted distribution types for that capability | Not yet verified; do not infer Development, Ad Hoc, or App Store Connect permission from the email |
+| Intended App ID's portal record | Verified: `com.isckon.birkrishnagoswami`, explicit |
+| Managed capability available/enabled for that App ID | Available; saved enabled state is **false**. A prepared change awaits confirmation. |
+| Permitted provisioning types | Ad hoc, App Store Connect, Development — from the exact capability information row in the portal |
 | Existing distribution profile | UUID `00abb770-6641-40a1-bcb3-5e09493aecdf`; matches the intended app/team and does not contain `com.apple.developer.carplay-audio` |
 
-A read-only navigation to `https://developer.apple.com/account/resources/identifiers/list` in the accessible Chrome browser opened **Sign in to Apple Developer**, with empty email/password fields and a disabled Continue button. No credentials were entered. Safari initially showed the prior request's sign-in page; an attempted portal navigation then failed to render through computer control with ScreenCaptureKit error -3811. Neither check provided an authenticated App ID view. No capability checkbox, Save button, profile creation, signing setting, or App Store control was changed.
+The remaining blocker is Apple's **Modify App Capabilities** confirmation: enabling CarPlay will invalidate every provisioning profile containing this App ID and require regeneration for future use. Automatic approval review rejected Confirm because that specific consequence had not been explicitly approved. The confirmation remains pending, with no saved capability or profile change. The user has been asked to approve enabling CarPlay and invalidating/regenerating this App ID's profiles.
 
-Detailed evidence is in ignored `verification/carplay-capability-verification-2026-11-25.json` and `verification/carplay-project-read-only-check-2026-11-25.json`. The verified Apple email has subject “CarPlay Audio App (CarPlay framework) entitlement confirmation.” and Gmail message ID `1a213a31b3d96d36`.
+The previous sign-in blocker was resolved when Jeff signed in. The portal verification matched the intended team and explicit bundle identifier, found the available CarPlay Audio capability, and read its provisioning information. The App ID still had CarPlay unchecked before the prepared edit. Apple's information-popover method is documented in [Apple DTS instructions](https://developer.apple.com/forums/thread/721563).
 
-## Minimal read-only portal verification still needed
-
-1. In an authorized signed-in Apple Developer account, select the intended team and open **Certificates, Identifiers & Profiles → Identifiers**. Confirm team `VVJY9GX35J` and the explicit App ID `com.isckon.birkrishnagoswami` before proceeding.
-2. Open that App ID's **Capabilities** view and locate **CarPlay Audio App (CarPlay framework)**. Record whether it is available and whether it is already enabled. Do not toggle or save it during verification.
-3. Open the capability's information **(i)** popover and record its supported platforms and distribution channels. This App ID-specific view is the required evidence for permitted distribution types; an account email alone is insufficient. [Apple DTS instructions](https://developer.apple.com/forums/thread/721563)
+Current evidence is in ignored `verification/carplay-app-id-verified-pending-profile-approval.json`. Earlier observations remain in `verification/carplay-capability-verification-2026-11-25.json` and `verification/carplay-project-read-only-check-2026-11-25.json`. The Apple account-assignment email is dated November 25, 2026, 16:56 UTC, subject “CarPlay Audio App (CarPlay framework) entitlement confirmation.”, Gmail message ID `1a213a31b3d96d36`.
 
 ## Current project and proposed steps after approval
 
@@ -33,7 +29,7 @@ The local feature's Expo plugin `plugins/withIosCarPlay.js` already declares `co
 
 The following are a plan only; none were executed:
 
-1. After the App ID and permitted channels have been verified and change approval obtained, enable **CarPlay Audio App (CarPlay framework)** for the existing explicit App ID if needed. Do not create a duplicate App ID or add the legacy playable-content entitlement. Apple's portal path is Capabilities → Enable → Save. [Apple capability instructions](https://developer.apple.com/help/account/capabilities/capability-requests/)
+1. The App ID and permitted channels are now verified. After explicit profile-invalidation approval, enable **CarPlay Audio App (CarPlay framework)** for the existing explicit App ID if needed. Do not create a duplicate App ID or add the legacy playable-content entitlement. Apple's portal path is Capabilities → Enable → Save. [Apple capability instructions](https://developer.apple.com/help/account/capabilities/capability-requests/)
 2. Create a **fresh** provisioning profile for the approved purpose. If Development is permitted, use an iOS App Development profile with the existing intended App ID, development certificate, and test iPhone. A later Ad Hoc or App Store Connect profile requires that exact channel to be permitted and separately approved for use. Retain the existing profile and approved build 45/archive as records; do not reuse the old profile for CarPlay, because it lacks the entitlement.
 3. In the feature checkout's Xcode target, select the intended team and fresh profile after signing changes are approved. Manual profile selection gives an explicit review point. Xcode 15+ also supports automatic provisioning for managed CarPlay capabilities, but enabling it can configure the App ID and create profiles, so it was not invoked during this read-only task. New eligible profiles inherit enabled managed entitlements. [Apple managed-capability provisioning](https://developer.apple.com/help/account/reference/provisioning-with-managed-capabilities/)
 4. Inspect the fresh profile's Entitlements and, after an authorized device build, the app's signed entitlements and embedded profile. Confirm the intended application identifier/team and `com.apple.developer.carplay-audio=true` agree. A source .entitlements file by itself is insufficient.
