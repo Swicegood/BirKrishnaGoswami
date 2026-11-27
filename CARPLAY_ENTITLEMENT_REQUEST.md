@@ -1,6 +1,6 @@
 # CarPlay audio entitlement request — submitted by Jeff
 
-Current status, updated 2026-11-27: Apple's confirmation email verifies account assignment of **CarPlay Audio App (CarPlay framework)**. After Jeff explicitly approved profile invalidation/regeneration, CarPlay was enabled for `com.isckon.birkrishnagoswami` in team `VVJY9GX35J`. Three existing profiles were regenerated. The saved ad hoc profile contents passed verification November 27. Actual Duo device coverage and restoration of the existing signing identity remain blockers; distribution remains on hold. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).
+Current status, updated 2026-11-27: Apple's confirmation email verifies account assignment of **CarPlay Audio App (CarPlay framework)**. After Jeff explicitly approved profile invalidation/regeneration, CarPlay was enabled for `com.isckon.birkrishnagoswami` in team `VVJY9GX35J`. Three existing profiles were regenerated. The saved ad hoc profile contents passed verification November 27. The now-connected physical Duo is not included in it. A separate test identity/profile is proposed to preserve the production app; the matching signing identity is unavailable and Developer Mode is disabled. Distribution remains on hold. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).
 
 History: Jeff manually submitted the request on November 24 and reported that the form did not ask which app. Treat it as already submitted and **do not submit it again**. The original submission answers and a request receipt were not inspected. The agent's earlier sign-in blocker before Jeff's manual submission is historical.
 
@@ -30,7 +30,7 @@ The proposed CarPlay experience is limited to audio browsing and playback. The p
 
 ## Hold and next step
 
-The request is already submitted; do not repeat it. Account assignment, exact App ID eligibility, and allowed provisioning channels are verified. Approved capability activation and profile regeneration are complete. The saved ad hoc profile contents are verified. Match its registered hardware device to the actual Duo, then restore the matching existing signing identity before the conditionally authorized device-testing step. No upload, submission, or release is authorized.
+The request is already submitted; do not repeat it. Account assignment, exact App ID eligibility, and allowed provisioning channels are verified. Approved capability activation and profile regeneration are complete. The saved ad hoc profile contents are verified. The connected Duo is a confirmed mismatch. The next proposed path is a separately approved test App ID/profile scoped to this Duo, followed by restoration of the existing signing identity and a separate test-app installation that preserves production. No upload, submission, or release is authorized.
 
 Approved iOS 1.6.1 build 45 and its distribution remain untouched. No automatic availability monitoring has been created.
 
