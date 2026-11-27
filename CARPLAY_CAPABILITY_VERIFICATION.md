@@ -32,27 +32,39 @@ Developer Mode is **disabled**. A read-only attempt to inspect the installed Bir
 
 The source baseline uses the production bundle ID and build 44. Installing it as-is could replace the user's installed app with an older candidate. The latest instruction requires preserving the production app and data, so the proposed test path is a **separate app identity**. App Store profiles cannot substitute for an ad hoc profile covering this physical phone.
 
-## Prepared production-preserving test path
+## Separate test App ID registered and CarPlay eligibility verified
 
-This proposal is concrete but **not executed**; it needs approval for the new Apple account/device/profile scope.
+Jeff explicitly approved registering the Duo and creating a separate test App ID/profile. **BKG CarPlay Test** is now registered as explicit bundle ID `com.isckon.birkrishnagoswami.carplaytest`, portal record `4G8BRF3BNC`, team `VVJY9GX35J`.
 
-| Setting | Proposed value |
+CarPlay eligibility was checked on this separate App ID's registration form, not inferred from production. Its enabled CarPlay checkbox and capability information listed **Ad hoc, App Store Connect, and Development**, entitlement key `com.apple.developer.carplay-audio`. Registration succeeded. Reopening this exact test App ID showed **CarPlay checked and Save disabled**, verifying the saved state. No separate Apple entitlement request was needed or submitted. No production App ID setting was changed.
+
+## Duo registration: annual device review approval pending
+
+Apple's Devices page has an annual membership gate: new devices cannot be added until **Update your device list.** completes. The review keeps the currently active **Jeffs iPhone 15 Pro Max** selected, but explicitly states that all previously disabled devices are automatically removed. The two already-disabled records are **iOS Device (added by Expo)** and **iPhone (7)**.
+
+The user has been asked to approve this additional removal consequence. **Continue was not clicked**, the reset was not confirmed, and the Duo has not yet been registered. No device was removed or re-enabled. Do not bypass the annual review with a different registration mechanism. The new test profile cannot be created for this Duo until registration is complete.
+
+## Local test configuration prepared and checked
+
+`BKG_CARPLAY_TEST=1` selects the separate local test configuration in `app.config.js`. With the variable unset, the existing app configuration is returned unchanged; an invalid nonempty value throws instead of silently selecting production. The test build uses:
+
+| Setting | Verified value |
 | --- | --- |
 | Display name | BKG CarPlay Test |
-| Explicit test bundle ID | `com.isckon.birkrishnagoswami.carplaytest` |
-| Test URL scheme | `bkgcarplaytest` |
-| Team | `VVJY9GX35J` |
-| Profile | Ad hoc, CarPlay enabled, this physical Duo only |
-| Certificate | Reuse the existing distribution certificate and matching private key; no new/revoked/regenerated credentials |
-| Production app | Keep `com.isckon.birkrishnagoswami` installed with its existing data |
+| Bundle ID | `com.isckon.birkrishnagoswami.carplaytest` |
+| URL scheme | `bkgcarplaytest` only |
+| Local test build | 1.6.1 (1), separate identity |
+| Keychain group | Only the separate test app's group |
+| Native CarPlay scene/entitlement | Preserved and enabled |
+| Push behavior | Permission/token registration skipped; no token written to production Firestore |
+| Native messaging auto-init | Disabled in this test variant |
+| Production EAS link | Omitted from this local-only variant |
 
-After approval, register the Duo's device name/hardware ID with Apple's Developer account if needed, create or verify the separate explicit test App ID and CarPlay capability, and create a profile scoped to it and this phone. Availability of the proposed test identifier and managed capability must be verified in the portal before saving. Do not modify the approved production profile or distribution for this path.
+Expo's actual introspection output confirms the generated test Info.plist, entitlement, scene, URL and keychain settings. A second introspection with the switch unset confirms the production bundle ID, build 44 source baseline, original EAS project, and absence of the test plugin/flag. app.json, eas.json, the existing CarPlay plugin, and generated iOS files remain byte-for-byte unchanged. Three focused Jest suites passed **8 tests**, including normal physical-phone push registration and the physical test app's early return before permissions/token/backend writes. These are configuration/runtime checks, not a signed physical launch.
 
-Restore the existing matching private signing identity through the normal secure flow; stop for any required account-holder sign-in or confirmation. The user must unlock the phone and personally enable Developer Mode, including its restart and confirmation. A separate local test configuration must also isolate the URL scheme, app/keychain container, and push behavior before building. None of these account or configuration changes was made in this precheck.
+After annual-review approval, register the actual Duo and create a test-only ad hoc profile for the saved test App ID, existing distribution certificate, and this phone. Download and decode it to verify the test application identifier, CarPlay entitlement, exact device coverage, and certificate match. No signing certificate may be created, revoked, or regenerated. Read-only `eas whoami` confirms the existing Expo-managed credential account is accessible, but no private credential was downloaded or imported yet.
 
-Before installation, inspect the signed test app and embedded profile for the separate identifier, CarPlay entitlement, correct certificate/team, and actual Duo coverage. Read the production app metadata while the phone is unlocked. Install **only** the separate test app, verify production remains installed, launch the test app, and confirm the audio catalog loads. Signed launch is **not verified yet**.
-
-The installed old profile UUID `00abb770-6641-40a1-bcb3-5e09493aecdf` still lacks CarPlay and must not be reused. The downloaded ad hoc file is valid for its own listed phone, not this Duo.
+The user still needs to unlock the phone and enable Developer Mode with its restart/confirmation. Once signing is possible, inspect the signed artifact and embedded profile before installing **only the separate test app**. Read production app metadata while unlocked, verify production remains installed, then launch the test app and verify the catalog. Neither a signed test build, a device installation, nor a physical launch has happened.
 
 ## Remaining parked-car verification
 
@@ -70,16 +82,16 @@ Apple references: [device registration](https://developer.apple.com/help/account
 
 Work remains isolated in `/Users/jaga/Documents/Codex/2026-11-24/task/bkg-carplay-work`, branch `carplay-audio`; workspace `ios/BirKrishnaGoswami.xcworkspace`, scheme `BirKrishnaGoswami`. The source plugin already declares the entitlement. SHA-256 checks confirm that app.json, eas.json, the plugin, generated entitlements, and generated Xcode signing settings did not change during portal work. The local baseline remains 1.6.1 build 44, separate from approved build 45.
 
-1. The downloaded profile contents are verified, and its device mismatch with the physical Duo is confirmed. The separate test App ID/profile proposal above is the production-preserving next path.
-2. Obtain approval for the new test App ID/device/profile scope, then restore the existing matching identity, prepare the isolated test configuration, and verify the signed artifact before any separate-app installation.
+1. The separate test App ID is registered and its own CarPlay eligibility/saved activation are verified. Wait for approval of the annual device-list removal consequence before completing Duo registration.
+2. Complete the approved Duo registration after the annual-review gate is resolved; create/verify the test-only profile, restore the existing matching private identity securely, and verify the signed separate artifact before installation.
 3. Choose a new build identifier before any future distribution build. Validate a signed app on the intended iPhone and actual CarPlay system, including cold launch from CarPlay, large-collection selection, shared phone queue, interruptions, and reconnects. Existing simulator/native harness results do not establish real head-unit behavior.
 
-Approved **1.6.1 build 45**, its artifact, App Store state, and distribution remain untouched. No build was uploaded, submitted, or released. No signing settings were changed. Subsequent delegation conditionally authorized testing if the profile covered the Duo, but the comparison now proves it does not. It also requires preserving the installed production app/data and prohibits an unapproved overwrite/downgrade. No App Store submission or release is authorized.
+Approved **1.6.1 build 45**, its artifact, App Store state, and distribution remain untouched. No build was uploaded, submitted, or released. No signing settings were changed. Subsequent delegation explicitly approved the separate App ID/device/profile scope. The annual review adds a previously unapproved removal consequence and remains pending. The production app/data must be preserved; overwrite/downgrade is prohibited without specific approval. No App Store submission or release is authorized.
 
 ## Approval and evidence history
 
 The first Confirm attempt was rejected by automatic approval review because profile invalidation was not yet explicitly approved; it did not execute. Jeff then received the precise profile-invalidation/regeneration question, asked about phone functionality, received the explanation, and replied **Proceed**. The new approval allowed the subsequent Confirm, which succeeded. There is no pending capability confirmation now.
 
-Current machine-readable evidence: ignored `verification/carplay-duo-connected-precheck.json`, `verification/carplay-downloaded-profile-verified.json`, `verification/carplay-enabled-profiles-renewed.json`, and `verification/carplay-entitlement-request-status.json`. Earlier pending-approval and sign-in JSON files are historical observations, not current state. Apple email: November 25, 2026, 16:56 UTC, subject “CarPlay Audio App (CarPlay framework) entitlement confirmation.”, Gmail message ID `1a213a31b3d96d36`.
+Current machine-readable evidence: ignored `verification/carplay-test-app-registration-status.json`, `verification/carplay-duo-connected-precheck.json`, `verification/carplay-downloaded-profile-verified.json`, `verification/carplay-enabled-profiles-renewed.json`, and `verification/carplay-entitlement-request-status.json`. Earlier pending-approval and sign-in JSON files are historical observations, not current state. Apple email: November 25, 2026, 16:56 UTC, subject “CarPlay Audio App (CarPlay framework) entitlement confirmation.”, Gmail message ID `1a213a31b3d96d36`.
 
 Apple references: [managed-capability provisioning](https://developer.apple.com/help/account/reference/provisioning-with-managed-capabilities/), [profile regeneration](https://developer.apple.com/help/account/provisioning-profiles/edit-download-or-delete-profiles/), and [App ID changes do not affect already deployed apps](https://developer.apple.com/library/archive/qa/qa1878/_index.html).

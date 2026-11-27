@@ -83,6 +83,10 @@ async function schedulePushNotification() {
 }
 
 export async function registerForPushNotificationsAsync() {
+  // The separately installed audio test app must not request push permission or
+  // write its token to the production notification registry.
+  if (Constants.expoConfig?.extra?.carPlayTest === true) return;
+
   let token;
 
   if (Platform.OS === 'android') {
