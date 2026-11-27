@@ -71,3 +71,42 @@ Observed on 2026-11-24:
 - **Not yet verified:** a physical Pixel 3, audible output through a real car/DHU, visual Android Auto navigation, steering-wheel controls, calls/audio-focus interruptions, cable disconnect/reconnect, and stock Android 12 behavior. Only the isolated emulator was connected. Its Android Auto package is a stub (1.2.552680-stub); the Mac's Desktop Head Unit tool was installed, but a full Android Auto host is still needed. The emulator ran with audio output disabled, so native streaming progress is not a listening test.
 
 Local artifacts (ignored by Git) are in `artifacts/android-auto/`: final app/test APKs, SHA256SUMS.txt, unit-tests.txt, offline-cold-start.txt, native-playback.txt, native-paged-playback.txt, native-single-track-page.txt, phone screenshots, and phone media-session snapshots. All four final native result files contain PASS lines and no FAIL lines. The available emulator uses a Pixel 3 hardware profile with an Android 16 (API 36, SDK image package 36.1) arm64 image; it is not a Pixel 3 running its stock Android 12 software.
+
+
+## Physical Pixel 3a check — 2026-11-27
+
+The connected phone identifies as **Pixel 3a (sargo)**, running Android 12 / API 32, with Android Auto 18.0.664264-release.
+
+The phone already had the Play-installed `com.iskcon.birkrishnagoswami`, version code 42. Its signer SHA-256 is `7e8d55fd6e626afdef5677c775ebedb6d9b091b1b92fe34a37407b62a123df8a`. The original local APK is version code 35 and uses the debug signer `fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c`. It was not installed over the Play app, downgraded, uninstalled, or cleared.
+
+Instead, the same code was built as **BKG Auto Test**, package `com.iskcon.birkrishnagoswami.androidautotest`, with a separate app-data sandbox, provider authorities, and deep-link scheme. The native namespace/classes remain unchanged. The companion instrumentation targets only this separate test package. The Play app remains version 42, with its original install path, last update time (2026-11-13 15:23:57), and data inode (45285) unchanged.
+
+To reproduce the side-by-side build after the normal Android prebuild and test preparation:
+
+```sh
+JAVA_HOME='/Applications/Android Studio.app/Contents/jbr/Contents/Home' \
+ANDROID_HOME=/Users/jaga/Library/Android/sdk \
+node scripts/android-auto-test-variant.js
+```
+
+This script builds only local APKs, temporarily adjusts ignored/generated Android configuration, and restores those files in `finally`. It does not install or upload anything. It adds a local package alias to the generated Firebase client configuration so Google Services can build the test package; it does not register a new Firebase app remotely. Outputs are `artifacts/android-auto/BKG-Android-Auto-Test-arm64.apk` and `BKG-Android-Auto-Test-instrumentation.apk`. Verify their package and signer before installation. Do not install the original same-package local APK over a user's production app.
+
+Observed on the physical phone:
+
+- App and instrumentation installed under the separate test package; their package IDs, matching debug signatures, and unique provider authorities were checked first.
+- Native first browse passed before opening the phone UI: both categories, 105 folders, corrected audiobook ordering, and playable tracks.
+- Real stream selection, advancing playback position, duration, seek on the tested seekable track, pause/resume, next/previous, correct sibling queues, and Recent selection passed.
+- The same playback/transport checks passed from the second page of Course / Bhagavad Gita. MediaBrowserService intent discovery resolves to the test package, and the packaged automotive descriptor declares media support.
+- Android accepted the explicit launch of the test MainActivity, and the test process remained running. Its captured AndroidRuntime/ReactNativeJS error log was empty.
+- The phone returned to its PIN lock screen. A request to unlock it on the phone is pending. Visual phone UI, Android Auto settings/Unknown sources, DHU projection, Ranger display, and audible car-speaker output are **not yet verified**. No PIN was entered or requested in chat.
+
+Evidence and SHA-256 checksums: `artifacts/android-auto/pixel-3a-2026-11-27/`. The physical native result files are `native-first-browse.txt`, `native-playback.txt`, and `native-page-two.txt`; all contain PASS lines and no FAIL lines. This is actual device testing, separate from the earlier emulator checks. No Google Play upload, submission, or release occurred.
+
+### Short parked Ranger test
+
+1. Keep the Ranger parked. Unlock the Pixel, open **BKG Auto Test** once, then connect it to the Ranger's Android Auto USB data port using a data cable.
+2. If BKG Auto Test is absent from Android Auto, enable Android Auto developer mode (tap its version details 10 times), then Developer settings → Unknown sources, and check Customize launcher. Select **BKG Auto Test** for this test; the Play app is still installed separately.
+3. On the Ranger display: Audio library → Audio Books / Ananda Vrindavan Campu → the second track (Vrindavan 01-02). Confirm the displayed title and audible car-speaker sound; test next, previous, pause, and play. Test seeking only when the display offers it.
+4. Select a different item in Recent audio, then test a second-page track in Course / Bhagavad Gita. Lock the phone and confirm car playback continues; disconnect/reconnect once and confirm the catalog and playback can be reached again.
+
+Report which step failed, the displayed message/title, and whether sound came from the car or phone. This test does not require any Play Store upload.
