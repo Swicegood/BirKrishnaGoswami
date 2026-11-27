@@ -1,6 +1,6 @@
 # CarPlay audio entitlement request — submitted by Jeff
 
-Current status, updated 2026-11-27: Apple's account assignment, approved capability activation/profile renewal, separate test App ID, exact annual device review, Duo registration, and Duo-only test profile are complete. Jeff's newly saved test profile is decoded and verified. The separate hardware test app is built, signed with the existing distribution certificate, and verified; temporary signing material has been removed. Developer Mode is enabled. Physical installation and launch await unlocking the connected phone, which currently blocks developer-disk-image mounting. Approved build 45 and distribution remain untouched. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).
+Current status, updated 2026-11-27: Apple's account assignment, approved capability activation/profile renewal, separate test App ID, exact annual device review, Duo registration, and Duo-only test profile are complete. Jeff's newly saved test profile is decoded and verified. The separate hardware test app is built, signed with the existing distribution certificate, and verified; temporary signing material has been removed. Developer Mode is enabled. The separate test app is installed and launched on the physical Duo, remained running, and cached all 3,955 tracks. Production build 45 metadata and its installation location remain unchanged. The real Ranger CarPlay test is next. Approved build 45 and distribution remain untouched. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).
 
 History: Jeff manually submitted the request on November 24 and reported that the form did not ask which app. Treat it as already submitted and **do not submit it again**. The original submission answers and a request receipt were not inspected. The agent's earlier sign-in blocker before Jeff's manual submission is historical.
 
@@ -30,7 +30,7 @@ The proposed CarPlay experience is limited to audio browsing and playback. The p
 
 ## Hold and next step
 
-The request is already submitted; do not repeat it. Entitlement, App ID, device, profile, build, and signature checks are complete. Unlock the connected Duo, read installed production metadata, then install and launch only **BKG CarPlay Test** beside production and proceed to a parked-car test. No upload, App Store submission, or release is authorized.
+The request is already submitted; do not repeat it. Entitlement, App ID, device, profile, build, and signature checks are complete. The separate **BKG CarPlay Test** app is installed beside production and has passed physical launch/catalog checks. With the Ranger parked, connect the Duo to CarPlay, select the test app on the truck screen, browse to one recording, and confirm car audio before continuing the broader head-unit checklist. No upload, App Store submission, or release is authorized.
 
 Approved iOS 1.6.1 build 45 and its distribution remain untouched. No automatic availability monitoring has been created.
 

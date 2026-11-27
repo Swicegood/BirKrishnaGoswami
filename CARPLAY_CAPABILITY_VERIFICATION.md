@@ -1,6 +1,6 @@
 # CarPlay capability verification — updated November 27, 2026
 
-The separate **BKG CarPlay Test** iPhone app is built, signed, and verified. The saved test profile covers the actual connected Duo and includes CarPlay Audio. Developer Mode is enabled. The physical install and launch are pending: iOS reports that the phone is locked, preventing the developer disk image from mounting. Jeff has been asked to unlock it and keep the screen awake. No physical installation or launch is claimed.
+The separate **BKG CarPlay Test**, 1.6.1 (1), is **installed and launched on the physical Duo**. Developer Mode is enabled. Its process remained running after launch and its actual app container persisted **3,955 catalog tracks**, verified reachable through both browse tabs. The production app remains 1.6.1 build 45 with exactly unchanged inventory metadata and installation location. The real Ranger head-unit test remains outstanding.
 
 Approved **1.6.1 build 45**, the production app and data, App Store state, and distribution remain untouched. No build was uploaded, submitted, or released. Signing reused the existing certificate without creation, revocation, or regeneration; the temporary private archive, signing keychain, and session have been removed after successful signature verification.
 
@@ -60,23 +60,27 @@ The hardware build's Mach-O platform is **IOS**, not IOSSIMULATOR. Its bundled E
 
 Evidence: `verification/carplay-test-local-simulator-build-retry3.log`, `verification/carplay-test-device-build.log`, `verification/carplay-test-simulator-smoke.json`, `verification/carplay-test-runtime-catalog-check.json`, `verification/carplay-signed-device-artifact.json`, and `verification/carplay-signing-session.json`.
 
-## Physical-device gate and parked-car verification
+## Physical-device result and parked-car verification
 
-The latest read-only production-app inventory failed with CoreDevice error 12040, underlying error 10003: **the device is currently locked**. No installed production version/container could be inspected. Unlock the connected Duo and keep its screen awake. Then read production metadata, install only the verified separate test artifact, verify that production remains present, and launch the test app. No production overwrite/downgrade is authorized.
+After Jeff unlocked the phone, the production inventory succeeded and established 1.6.1 build 45 before installation. The signed test artifact and its Duo-only profile were checked again, then `devicectl` successfully installed only `com.isckon.birkrishnagoswami.carplaytest` and launched it in the foreground. A later process inventory confirmed it remained running. Production inventory before/after is exactly equal, including its original installation URL; the test app has its own installation location. No production data was read or modified.
 
-After a successful physical launch, test with the car parked:
+Only the test app's public cached catalog was copied from its actual container. It contains 3,955 tracks and 47 alias pairs; the existing browse-tree verifier reaches all 3,955 in **both** tabs, with four item levels maximum. Evidence: `verification/carplay-device-install.json`, `verification/carplay-device-launch.json`, `verification/carplay-device-process.json`, `verification/carplay-production-before-install.json`, `verification/carplay-production-after-install.json`, `verification/carplay-test-device-smoke.json`, and `verification/carplay-test-device-runtime-catalog-check.json`.
+
+**Smallest next check:** with the Ranger parked, connect the Duo to CarPlay, select **BKG CarPlay Test** on the truck screen, browse to one recording, and confirm it plays through the truck speakers.
+
+Then continue with the car parked:
 
 1. Connect CarPlay and open **BKG CarPlay Test** from the car, including a later cold launch with the phone app closed/locked. Browse both tabs and select a track deep in a large collection.
 2. Verify car audio routing and Now Playing, play/pause, seek, next/previous, and queue continuity across browse-page boundaries.
 3. Open the test app on the phone and confirm shared queue/position. Exercise locked/background playback, phone-call/navigation interruptions, disconnect/reconnect, steering-wheel controls, wireless reconnection, and vehicle list limits.
 
-No physical installation, launch, parked-car playback, or head-unit visual result is claimed yet. Device Hub computer capture previously failed; simulator/CLI evidence does not replace these checks.
+Physical installation, foreground launch, process survival, and catalog startup are verified. Phone UI appearance, parked-car playback, and the head-unit display have not been visually reviewed. Device Hub computer capture previously failed; simulator/CLI evidence does not replace the real head-unit checks.
 
 ## Isolated work and approval history
 
 Work is in `/Users/jaga/Documents/Codex/2026-11-24/task/bkg-carplay-work`, branch `carplay-audio`, based on Duo commit `90cd9d5`. Source `app.json`, `eas.json`, and the original CarPlay plugin remain unchanged. Ignored generated native files intentionally use the test identity; switching the environment variable alone does not reset them. Any future normal local build requires a clean native prebuild and artifact verification. No normal distribution build is authorized here.
 
-The first production capability confirmation was rejected by automatic approval review because profile invalidation had not been explicitly approved; it did not execute. After an explicit explanation, Jeff replied **Proceed**, and the authorized confirmation succeeded. There is no pending capability approval now. Subsequent explicit approvals cover the separate App ID, Duo, profile, exact annual review, signing, installation, and launch; the locked phone is the current physical gate.
+The first production capability confirmation was rejected by automatic approval review because profile invalidation had not been explicitly approved; it did not execute. After an explicit explanation, Jeff replied **Proceed**, and the authorized confirmation succeeded. There is no pending capability approval now. Subsequent explicit approvals cover the separate App ID, Duo, profile, exact annual review, signing, installation, and launch. Physical installation and launch are now complete; real head-unit behavior remains to be tested.
 
 Current machine-readable state is in `verification/carplay-test-app-registration-status.json` and `verification/carplay-entitlement-request-status.json`; older readiness files are historical observations. Apple's confirmation email is November 25, 2026, 16:56 UTC, subject “CarPlay Audio App (CarPlay framework) entitlement confirmation.”, Gmail message ID `1a213a31b3d96d36`.
 
