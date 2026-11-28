@@ -2,7 +2,7 @@
 
 The separate **BKG CarPlay Test**, 1.6.1 (1), is **installed and launched on the physical Duo**. Developer Mode is enabled. Its process remained running after launch and its actual app container persisted **3,955 catalog tracks**, verified reachable through both browse tabs. The production app remains 1.6.1 build 45 with exactly unchanged inventory metadata and installation location. Jeff reported successful wireless CarPlay on November 28; the scope of that owner report is recorded below.
 
-Approved **1.6.1 build 45**, the production app and data, App Store state, and distribution remain untouched. No build was uploaded, submitted, or released. Signing reused the existing certificate without creation, revocation, or regeneration; the temporary private archive, signing keychain, and session have been removed after successful signature verification.
+The separately authorized **production 1.6.2 (46)** release has passed production-target, actual App Store profile and signature checks, uploaded/processed, and been submitted. App Store Connect shows **Waiting for Review**, with automatic release after approval. [The release record](CARPLAY_RELEASE.md) contains the exact build and submission IDs. Existing **1.6.1 build 45** and its version record, production phone app/data and Android remain unchanged. No new certificate was created or revoked; temporary private signing material has been removed.
 
 ## Entitlement and production provisioning
 

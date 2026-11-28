@@ -1,6 +1,6 @@
 # CarPlay audio support
 
-This is separate development on `carplay-audio`, based on Duo commit `90cd9d5`. The approved 1.6.1 build 45, App Store settings, distribution, source checkout, signing credentials, and shared installed dependencies were not changed. During implementation, no app was uploaded or submitted and the agent did not contact Apple. The later entitlement-request status is recorded below. A new version/build must be chosen before any future distribution; the existing app version fields were deliberately retained for local development.
+This work is on `carplay-audio`, based on Duo commit `90cd9d5`. The original implementation was kept separate from 1.6.1 build 45. After Jeff authorized a new production release, **1.6.2 (46)** was built, validated, signed with the actual production CarPlay App Store profile, uploaded, processed and **submitted November 28, 2026**. App Store Connect shows **Waiting for Review**, with automatic release after approval matching the previous version. Existing build 45, the production phone app/data, original source checkout and Android remain unchanged. See [the complete release record](CARPLAY_RELEASE.md).
 
 ## Behavior
 
@@ -48,7 +48,7 @@ Apple's account assignment, capability activation, approved profile renewal, sep
 
 The separate **BKG CarPlay Test**, 1.6.1 (1), hardware artifact is signed and verified, including its IOS platform, test identity, CarPlay entitlement, isolated keychain, certificate, and Duo-only embedded profile. The existing signing identity was temporarily restored without changing server credentials; the private archive, temporary keychain, and private session have been removed. No new certificate was created or revoked.
 
-**BKG CarPlay Test is installed and launched on the real Duo.** The process remained running after launch, and its actual cache contains all 3,955 tracks, reachable in both browse tabs. Production 1.6.1 build 45 remains installed with exactly unchanged inventory metadata and original installation location; no production data was accessed or modified. App Store state and distribution remain untouched. Jeff authorized a new production CarPlay release on November 28; [the release workflow](CARPLAY_RELEASE.md) records its separate gates and current sign-in blocker.
+**BKG CarPlay Test is installed and launched on the real Duo.** The process remained running after launch, and its actual cache contains all 3,955 tracks, reachable in both browse tabs. Production 1.6.1 build 45 remains installed with exactly unchanged inventory metadata and original installation location; no production data was accessed or modified. The existing 1.6.1 version record remains unchanged. The separately authorized production release **1.6.2 (46)** is now **Waiting for Review**; [the release record](CARPLAY_RELEASE.md) contains its signing, validation and submission receipts.
 
 **Owner report, November 28:** Jeff said, “Bir Krishna Goswami works wireless CarPlay”. This records a successful real wireless CarPlay check reported by the owner for the current BKG test effort. The report does not identify the app variant/build, vehicle/head unit, playback steps, or individual controls. It does not establish a CarPlay result for production build 45 or authorize distribution.
 

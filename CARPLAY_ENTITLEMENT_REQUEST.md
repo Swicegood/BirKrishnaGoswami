@@ -1,6 +1,6 @@
 # CarPlay audio entitlement request — submitted by Jeff
 
-Current status, updated 2026-11-28: Apple's account assignment, approved capability activation/profile renewal, separate test App ID, exact annual device review, Duo registration, and Duo-only test profile are complete. Jeff's newly saved test profile is decoded and verified. The separate hardware test app is built, signed with the existing distribution certificate, and verified; temporary signing material has been removed. Developer Mode is enabled. The separate test app is installed and launched on the physical Duo, remained running, and cached all 3,955 tracks. Production build 45 metadata and its installation location remain unchanged. On November 28 Jeff reported, “Bir Krishna Goswami works wireless CarPlay”. This is owner-reported real wireless success for the current test effort; the app variant/build, vehicle/head unit, playback steps, and controls were not specified. It does not establish production build 45 CarPlay verification or authorize distribution. Approved build 45 and distribution remain untouched. See [CARPLAY_CAPABILITY_VERIFICATION.md](CARPLAY_CAPABILITY_VERIFICATION.md).
+Current status, updated 2026-11-28: entitlement assignment, production capability activation, approved profile renewal, separate test setup and physical test-app validation are complete. Jeff reported wireless CarPlay success without specifying individual controls or the app build. After his separate release instruction, **production 1.6.2 (46)** was validated, signed with the actual CarPlay-enabled App Store profile, uploaded/processed, and submitted. App Store Connect shows **Waiting for Review**, with automatic release after approval matching the prior version. Existing build 45 and the production phone app/data remain unchanged. See [CARPLAY_RELEASE.md](CARPLAY_RELEASE.md).
 
 History: Jeff manually submitted the request on November 24 and reported that the form did not ask which app. Treat it as already submitted and **do not submit it again**. The original submission answers and a request receipt were not inspected. The agent's earlier sign-in blocker before Jeff's manual submission is historical.
 
@@ -28,11 +28,11 @@ The CarPlay interface provides By Book and All Audio browsing using native CarPl
 
 The proposed CarPlay experience is limited to audio browsing and playback. The phone app's video, photo, blog, and news features are not presented in the CarPlay interface. A separate implementation has passed local catalog, native handler/AVPlayer, and Release simulator checks. We are seeking the entitlement to proceed with validation on a physical iPhone and CarPlay system.
 
-## Hold and next step
+## Release follow-up
 
-The request is already submitted; do not repeat it. Entitlement, App ID, device, profile, build, and signature checks are complete. The separate **BKG CarPlay Test** app is installed beside production and has passed physical launch/catalog checks. Jeff has reported successful wireless CarPlay; individual steps in the broader head-unit checklist remain unspecified. Jeff subsequently authorized a new production CarPlay release on November 28; see [the separate release workflow](CARPLAY_RELEASE.md) for current eligibility and the sign-in blocker.
+The entitlement request was already submitted by Jeff; do not repeat it. The new production **1.6.2 (46)** App Review submission is also complete and waiting for Apple's review. No duplicate upload/submission or change to another version is needed. The exact receipt and release controls are in [CARPLAY_RELEASE.md](CARPLAY_RELEASE.md).
 
-Approved iOS 1.6.1 build 45 and its distribution remain untouched. No automatic availability monitoring has been created.
+Existing **1.6.1 build 45**, the production phone app/data and Android were preserved. No future monitoring automation was created.
 
 ## Sources and evidence
 
