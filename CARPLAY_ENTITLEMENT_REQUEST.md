@@ -30,7 +30,7 @@ The proposed CarPlay experience is limited to audio browsing and playback. The p
 
 ## Hold and next step
 
-The request is already submitted; do not repeat it. Entitlement, App ID, device, profile, build, and signature checks are complete. The separate **BKG CarPlay Test** app is installed beside production and has passed physical launch/catalog checks. Jeff has reported successful wireless CarPlay; individual steps in the broader head-unit checklist remain unspecified. No upload, App Store submission, or release is authorized.
+The request is already submitted; do not repeat it. Entitlement, App ID, device, profile, build, and signature checks are complete. The separate **BKG CarPlay Test** app is installed beside production and has passed physical launch/catalog checks. Jeff has reported successful wireless CarPlay; individual steps in the broader head-unit checklist remain unspecified. Jeff subsequently authorized a new production CarPlay release on November 28; see [the separate release workflow](CARPLAY_RELEASE.md) for current eligibility and the sign-in blocker.
 
 Approved iOS 1.6.1 build 45 and its distribution remain untouched. No automatic availability monitoring has been created.
 

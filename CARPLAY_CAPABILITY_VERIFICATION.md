@@ -80,7 +80,7 @@ Physical installation, foreground launch, process survival, and catalog startup 
 
 ## Isolated work and approval history
 
-Work is in `/Users/jaga/Documents/Codex/2026-11-24/task/bkg-carplay-work`, branch `carplay-audio`, based on Duo commit `90cd9d5`. Source `app.json`, `eas.json`, and the original CarPlay plugin remain unchanged. Ignored generated native files intentionally use the test identity; switching the environment variable alone does not reset them. Any future normal local build requires a clean native prebuild and artifact verification. No normal distribution build is authorized here.
+Work is in `/Users/jaga/Documents/Codex/2026-11-24/task/bkg-carplay-work`, branch `carplay-audio`, based on Duo commit `90cd9d5`. Source `app.json`, `eas.json`, and the original CarPlay plugin remain unchanged. Ignored generated native files intentionally use the test identity; switching the environment variable alone does not reset them. Any future normal local build requires a clean native prebuild and artifact verification. A new production CarPlay release was authorized on November 28; see [the separate release workflow](CARPLAY_RELEASE.md).
 
 The first production capability confirmation was rejected by automatic approval review because profile invalidation had not been explicitly approved; it did not execute. After an explicit explanation, Jeff replied **Proceed**, and the authorized confirmation succeeded. There is no pending capability approval now. Subsequent explicit approvals cover the separate App ID, Duo, profile, exact annual review, signing, installation, and launch. Physical installation and launch are complete. Wireless CarPlay success is owner-reported; detailed head-unit behavior remains unspecified.
 
