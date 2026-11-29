@@ -110,3 +110,26 @@ Evidence and SHA-256 checksums: `artifacts/android-auto/pixel-3a-2026-11-27/`. T
 4. Select a different item in Recent audio, then test a second-page track in Course / Bhagavad Gita. Lock the phone and confirm car playback continues; disconnect/reconnect once and confirm the catalog and playback can be reached again.
 
 Report which step failed, the displayed message/title, and whether sound came from the car or phone. This test does not require any Play Store upload.
+
+
+## Ranger launcher diagnosis — 2026-11-29
+
+Jeff reported that Bir Krishna Goswami was absent from the Ranger's Android Auto launcher. The same authorized Pixel 3a (sargo), Android 12, and Android Auto 18.0.664264-release were inspected again.
+
+**Independent checks completed:**
+
+- The installed **BKG Auto Test** APK exactly matches the previously verified local test APK (SHA-256 `96519d440bb1a20084440fc16982343495f6cb6a431899e8443020e179833f5b`). Its package is `com.iskcon.birkrishnagoswami.androidautotest`; it is installed, enabled, and not suspended/hidden. Android reports no installer package (`installer=null`), consistent with the ADB sideload.
+- Its APK contains `com.google.android.gms.car.application`, a packaged `<automotiveApp><uses name="media"/></automotiveApp>` descriptor, and the exported RNTP service with both MediaLibraryService and legacy MediaBrowserService actions. Android's media-browser service query resolves that exact test component. The descriptor file is optimized to `res/oc.xml` in the APK; its resource-table entry remains `xml/automotive_app_desc`.
+- The unchanged Play app is a different package/label, **Bir Krishna Goswami** (`com.iskcon.birkrishnagoswami`), with installer `com.android.vending`. Its installed base APK hash still matches the preserved Play APK. That base APK does not contain the new `car.application` declaration. Look for **BKG Auto Test** when testing this feature.
+- The test app's current native browser still passes all 64 browse assertions, including both categories and 105 folders, without clearing any data. This verifies the media-service endpoint, not Android Auto launcher visibility.
+- The official Desktop Head Unit 2.0 on the Mac connected to the exact Pixel through normal USB accessory negotiation (protocol 1.7, successful TLS handshake). Its actual Android Auto screen said **“When safe, check your phone to start Android Auto”**, connected to Pixel 3a. The phone's trust state remained `deviceLocked=1`; no PIN or protection was bypassed. DHU was stopped cleanly after capturing this blocker.
+
+**Visibility diagnosis remains conditional:** Google explicitly requires a trusted install source for real-vehicle testing, with an Android Auto developer **Unknown sources** exception for sideloaded media apps. The test APK satisfies the documented media declarations, but its installer is not a trusted Play installer. This makes Android Auto source filtering a leading explanation, not proof that the phone's Unknown sources switch is off. Customize launcher visibility, its checkbox state, developer mode, and Unknown sources could not be inspected behind the PIN screen. No launcher/security setting or installer provenance was changed, and no APK was rebuilt/reinstalled during this diagnosis.
+
+**Next step for Jeff:** unlock the Pixel with its PIN on the phone and leave it awake. Then inspect Android Auto → Customize launcher for **BKG Auto Test**. If it is present but unchecked, enable only that launcher entry. If it is absent, inspect Android Auto's developer settings. If **Unknown sources** is off, obtain Jeff's approval before changing that Android Auto setting, or have Jeff enable it himself. The documented one-time path is: Android Auto settings → About/Version details → tap the version-and-permission details 10 times → approve development settings → overflow menu → Developer settings → Unknown sources. This is the supported media-app testing route; do not spoof a Play installer or disable Android protections.
+
+After access is available, reconnect DHU and verify the actual Android Auto launcher, open BKG Auto Test, browse both categories and a paged folder, select a non-first track, and verify Now Playing/transport controls. Only then mark Android Auto entry-point verification complete and repeat in the parked Ranger. Rebuilding the same valid APK alone does not address an unverified source/launcher gate.
+
+A separate observation was recorded: the unchanged Play app logged an Expo background-fetch TaskBroadcastReceiver NullPointerException. The test package had no captured AndroidRuntime crash. The Play app was left intact; that receiver crash is separate from the test package's missing-launcher investigation.
+
+Evidence is in `artifacts/android-auto/ranger-2026-11-29/`, including installed APK hash comparisons, media declarations/descriptor, current native browse output, the DHU phone-start prompt screenshot, and the separate crash log. Official guidance rechecked: [Android Auto media declaration](https://developer.android.com/training/cars/media/auto), [real-car testing / Unknown sources](https://developer.android.com/training/cars/testing#allow-unknown-sources), and [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu). No Play upload, submission, or release occurred.
