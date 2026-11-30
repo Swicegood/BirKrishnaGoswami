@@ -1,17 +1,15 @@
+import useAppLayout from '../../hooks/useAppLayout';
 
 // TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries  
+// https://firebase.google.com/docs/web/setup#available-libraries
 import { httpsCallable } from 'firebase/functions';
-import { View, FlatList, StyleSheet, ActivityIndicator, Dimensions, Platform, ScrollView, TouchableOpacity, Text } from 'react-native';
+import { View, FlatList, StyleSheet, ActivityIndicator, Platform, ScrollView, TouchableOpacity, Text } from 'react-native';
 import PlaylistItem from '../../components/PlaylistItem'; // Import the PlaylistItem component
 import React, { useState, useEffect } from 'react';
 import { useFocusEffect, Link } from 'expo-router'
 import { functions } from '../api/firebase';
 import GuageView from '../../components/GuageView';
 import useIsMobileWeb from '../../hooks/useIsMobileWeb'; // Adjust the import path as needed
-
-
-
 
 interface GetYouTubePlaylistsRequest {
   channelId: string;
@@ -29,59 +27,22 @@ interface GetYouTubePlaylistsResponse {
   playlists: Playlist[];
 }
 
-
 interface FirebaseFunctionError {
   code: string;
   message: string;
   details?: any; // The details can vary depending on the error
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  return Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-};
-
 const RecentVideoScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const [playlists, setPlaylists] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const onSetWidth = (width: number) => {
-    console.log('RecentVideoScreen width: ', width);
-    setWidth(width);
-  };
+
   const isMobileWeb = useIsMobileWeb(); // Use the custom hook to determine if the device is mobile
-  const [height, setHeight] = useState(Dimensions.get('window').height);
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
 
   console.log('isMobileWeb: ', isMobileWeb);
 
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-  };
   const fetchPlaylists = async () => {
 
     const getYouTubePlaylists = httpsCallable<GetYouTubePlaylistsRequest, GetYouTubePlaylistsResponse>(functions, 'getYouTubePlaylists');
@@ -160,7 +121,7 @@ const RecentVideoScreen = () => {
   const ListComponent = Platform.OS === 'web' ? ScrollView : View;
 
   return (
-    <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth} flex={1}>
+    <GuageView flex={1}>
       {isMobileWeb ? (
         <ScrollView
           contentContainerStyle={styles.scrollViewContent}

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from './firebase';
+import { orderAudioFiles } from '../../utils/audioFileOrder';
 
 
 async function fetchFilesList(filesListUrl) {
@@ -49,7 +50,9 @@ async function getAllFiles(docId, cacheKey) {
     const docSnapshot = await getDoc(docRef);
 
     if (docSnapshot.exists()) {
-      return fetchAndCacheFiles(cacheKey, docSnapshot.data().url);
+      const files = await fetchAndCacheFiles(cacheKey, docSnapshot.data().url);
+      // Apply after cache retrieval so existing mobile caches also get the correction.
+      return docId === 'audioFilesList' ? orderAudioFiles(files) : files;
     } else {
       console.log("No such document!");
     }

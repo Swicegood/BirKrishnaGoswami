@@ -1,5 +1,6 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useEffect, useState } from 'react';
-import { Text, View, StyleSheet, TouchableOpacity, FlatList, Dimensions, ActivityIndicator, Image, Platform, ScrollView } from 'react-native';
+import { Text, View, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Image, Platform, ScrollView } from 'react-native';
 import { Link } from 'expo-router';
 import { getAllFiles } from '../app/api/apiWrapper';
 import GuageView from '../components/GuageView';
@@ -87,12 +88,6 @@ function buildListFromParent(hierarchy: Record<string, any>, parent: string): st
   return categories;
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  return Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-};
-
 function computeListenedFoldersFrom(listenedMap: Record<string, number>, updatedFiles: File[]): Set<string> {
   const listenedFolders = new Set<string>();
 
@@ -120,56 +115,22 @@ function computeListenedFoldersFrom(listenedMap: Record<string, number>, updated
 }
 
 const FolderScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const [folders, setFolders] = useState<string[]>([]);
   const [hierarchy, setHierarchy] = useState<Record<string, any>[]>([]);
   const [deserializedHierarchy, setDeserializedHierarchy] = useState<Record<string, any> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
+
   const isMobileWeb = useIsMobileWeb();
-  const [numColumns, setNumColumns] = useState(2);
+  const numColumns = appLayout.columns;
 
-  const onSetWidth = (width: number) => {
-    console.log('FolderScreen width: ', width);
-    setWidth(width);
-  };
-
-const [height, setHeight] = useState(Dimensions.get('window').height);
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-  };
 
   useEffect(() => {
     (async () => {
       const files: File[] = (await getAllFiles('audioFilesList', 'mp3Files')).map(url => ({ url }));
       const renamesList = await getAllFiles('renamesList', 'renames');
-      const renames: Record<string, string> = { 
+      const renames: Record<string, string> = {
         // Take the first half of the list and map it to the second half
         ...Object.fromEntries(renamesList.slice(0, renamesList.length / 2).map((value, index) => [value, renamesList[renamesList.length / 2 + index]])),
       };
@@ -201,9 +162,6 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
       setIsLoading(false);
     })();
   }, []);
-  useEffect(() => {
-    setNumColumns(orientation === 'LANDSCAPE' ? 4 : isTablet() ? 3 : 2);
-  }, [orientation]);
 
   const disambiguate = (hierarchy: Record<string, any>, parentName = '') => {
     return Object.entries(hierarchy).reduce((acc, [key, value]) => {
@@ -219,18 +177,8 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
   };
 
   const getItemDimensions = () => {
-    let itemWidth, itemHeight;
-    if (Platform.OS === 'web' && !isMobileWeb) {
-      itemWidth = width / 4;
-      itemHeight = width / 2;
-    } else if (isTablet()) {
-      itemWidth = width / 4;
-      itemHeight = width / 3;
-    } else {
-      itemWidth = orientation === 'LANDSCAPE' ? width / 4 : width / 2;
-      itemHeight = orientation === 'LANDSCAPE' ? width / 3 : width * .75;
-    }
-    return { itemWidth, itemHeight };
+    const itemWidth = width / numColumns;
+    return { itemWidth, itemHeight: Math.max(220, itemWidth * 1.5) };
   };
 
   const renderItem = ({ item }: { item: { key: string; category: string; image: any; hasListenedTrack?: boolean } }) => {
@@ -277,12 +225,10 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
     hasListenedTrack: folderObj.hasListenedTrack ?? false,
   }));
 
-
-
   return (
     <HierarchyContext.Provider value={deserializedHierarchy}>
-      <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
-        <View style={[styles.container, Platform.OS === 'web' && styles.webContainer]}> 
+      <GuageView>
+        <View style={[styles.container, Platform.OS === 'web' && styles.webContainer]}>
           <FlatList
             data={data}
             renderItem={renderItem}

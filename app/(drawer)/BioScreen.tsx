@@ -1,17 +1,13 @@
+import useAppLayout from '../../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, Dimensions, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import GuageView from '../../components/GuageView';
 import { useFocusEffect } from '@react-navigation/native';
 
 const BioScreen = () => {
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-
-  const onSetWidth = (width: number) => {
-    console.log('BioScreen width: ', width)
-    setWidth(width);
-  };
+  const appLayout = useAppLayout();
+  const { orientation, width } = appLayout;
 
   useFocusEffect(
     React.useCallback(() => {
@@ -26,25 +22,6 @@ const BioScreen = () => {
       return () => unsubscribe();
     }, [])
   );
-
-  const isTablet = () => {
-    const { width, height } = Dimensions.get('window');
-    const aspectRatio = width / height;
-    return Math.min(width, height) >= 600 && (aspectRatio > 1.6 || aspectRatio < 0.64);
-  };
-
-  const onSetOrientation = (orientation: string) => {
-    if ( (Platform.OS === 'android' && ! isTablet()) || Platform.OS === 'web') {
-      if (orientation === 'LANDSCAPE') {
-        setOrientation('PORTRAIT');
-      }
-      else {
-        setOrientation('LANDSCAPE');
-      }
-        return;
-      }
-    setOrientation(orientation);
-  };
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -62,13 +39,13 @@ const BioScreen = () => {
 
   In early 1978 Bir Krishna Goswami entered the renounced order of life(sannyasa) in Lima, Peru. In 1982 he came to North Carolina and opened its first permanent Krishna conscious center. In 1995 he began to work on the GBC (Governing Body Commission).`
 
-  const scrollViewStyle = Platform.OS === 'web' 
+  const scrollViewStyle = Platform.OS === 'web'
     ? { height: '100vh', overflowY: 'scroll' as 'scroll' }
     : styles.scrollViewStyle;
 
   return (
     <SafeAreaView style={styles.container}>
-      <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+      <GuageView>
         {orientation === 'PORTRAIT' ? (
           <>
             <Image
@@ -76,7 +53,7 @@ const BioScreen = () => {
               style={{
                 width: width,
                 height: width * 0.6,
-                resizeMode: (Platform.OS === 'web' || isTablet()) ? 'contain' : 'cover'
+                resizeMode: (Platform.OS === 'web' || appLayout.isExpanded) ? 'contain' : 'cover'
               }}
             />
             <View style={styles.header}>
@@ -98,7 +75,7 @@ const BioScreen = () => {
                 source={require('../../assets/images/About_Bio.png')}
                 style={{
                   width: width,
-                  resizeMode: (Platform.OS === 'web' || isTablet()) ? 'contain' : 'cover'
+                  resizeMode: (Platform.OS === 'web' || appLayout.isExpanded) ? 'contain' : 'cover'
                 }}
               />
             </View>
@@ -134,7 +111,7 @@ const styles = StyleSheet.create({
   content: {
     marginLeft: 20,
     marginRight: 20,
-    paddingBottom: 40, 
+    paddingBottom: 40,
   },
   bodyText: {
     fontSize: 20,

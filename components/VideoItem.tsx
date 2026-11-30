@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, Dimensions, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import { View, Text, StyleSheet, Image, ViewStyle, TextStyle, ImageStyle } from 'react-native';
 
 interface VideoItemProps {
   title: string;
@@ -56,16 +56,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
-    width: Dimensions.get('window').width / 2.2,
-    height: Dimensions.get('window').height / 9,
+    flex: 1,
+    minWidth: 0,
+    minHeight: 90,
+    aspectRatio: 16 / 9,
     borderRadius: 5,
     marginRight: 10,
   },
   textContainer: {
     justifyContent: 'flex-start',
     marginRight: 10,
-    width: Dimensions.get('window').width / 2.2,
-    height: Dimensions.get('window').height / 9,
+    flex: 1,
+    minWidth: 0,
+    minHeight: 90,
   },
   title: {
     fontSize: 16,

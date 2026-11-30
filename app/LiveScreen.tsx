@@ -1,10 +1,10 @@
+import useAppLayout, { fitMedia } from '../hooks/useAppLayout';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Image, Text, StyleSheet, Share, Pressable,
-  TouchableOpacity, ActivityIndicator, Platform, Dimensions, View
+  TouchableOpacity, ActivityIndicator, Platform, View
 } from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
-import * as ScreenOrientation from 'expo-screen-orientation';
 import { functions } from './api/firebase';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, router } from 'expo-router';
@@ -32,92 +32,24 @@ interface GetYouTubeVideosResponse {
   video: Video;
 }
 
-
 interface FirebaseFunctionError {
   code: string;
   message: string;
   details?: any; // The details can vary depending on the error
 }
 
-const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  console.log('isTablet: ', isLandscape);
-  return isLandscape;
-};
-
 const LiveScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
+  const { width: videoWidth, height: videoHeight } = fitMedia(width, Math.max(0, height - 120));
   const navigation = useNavigation();
   const [video, setVideo] = useState<GetYouTubeVideosResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [videoHeight, setVideoHeight] = useState(Dimensions.get('window').width * 9 / 16); // initialize with a number
-  const [videoWidth, setVideoWidth] = useState(Dimensions.get('window').width); // initialize with a number
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
+
   const [channelID, setChannelID] = useState('UCLiuTwQ-ap30PbKzprrN2Hg');
 
   const NAVBAR_HEIGHT = Platform.OS === 'ios' ? 80 : 56;
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    getVideoHeight();
-    getVideoWidth();
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = useCallback((orientation: string) => {
-    if (Platform.OS === 'android' && !isTablet()) {
-      setOrientation(orientation === 'LANDSCAPE' ? 'PORTRAIT' : 'LANDSCAPE');
-    } else if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-    console.log('onSetOrientation called :', orientation);
-  }, [setOrientation]);
-
-  const onSetWidth = (newWidth) => {
-    console.log('onSetWidth called :', newWidth);
-    setWidth(newWidth);
-  };
-
-  async function getVideoHeight() {
-    if (orientation === 'PORTRAIT') {
-      // In portrait mode, set height based on screen width and aspect ratio
-      setVideoHeight(width * 5 / 8);
-    } else {
-      // In landscape mode, set height to screen height
-      setVideoHeight(width * 5 / 8);
-    }
-  }
-
-  async function getVideoWidth() {
-    if (orientation === 'PORTRAIT') {
-      // In portrait mode, set height based on screen width and aspect ratio
-      setVideoWidth(width);
-    } else {
-      // In landscape mode, set height to screen height
-      setVideoWidth(((width * 9 / 16) - NAVBAR_HEIGHT) * 16 / 9);
-    }
-  }
 
 
   useEffect(() => {
@@ -191,14 +123,12 @@ const LiveScreen = () => {
     }
   };
 
-
-
   if (error || !video) {
     return (
       <>
         <StatusBar style="light" />
         <SafeAreaView style={styles.safeArea} edges={['top']}>
-          <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+          <GuageView>
             <View style={{ backgroundColor: 'white', height: '100%' }}>
               <View style={styles.header}>
                 {navigation.canGoBack() && (
@@ -217,7 +147,7 @@ const LiveScreen = () => {
                   </View>
                 </View>
               </View>
-              <Image source={require('../assets/images/video-monetiztion-not-available.jpg')} style={{ width: width, height: (isTablet() || orientation === 'LANDSCAPE') ? 300 : 200 }} />
+              <Image source={require('../assets/images/video-monetiztion-not-available.jpg')} style={{ width: width, height: (appLayout.isExpanded || orientation === 'LANDSCAPE') ? 300 : 200 }} />
               <View style={styles.subTextContainer}>
                 <Text style={styles.subText}>Live Streaming is not available right now!</Text>
                 <Text style={styles.subText}> Please try again later. </Text>
@@ -259,7 +189,7 @@ const LiveScreen = () => {
         </View>
       </View>
       <View style={{ flex: (orientation === 'PORTRAIT') ? 1 : undefined, justifyContent: 'center' }}>
-        <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+        <GuageView>
           <View style={styles.centeredContent}>
             <YoutubePlayer
               height={videoHeight}
@@ -273,7 +203,6 @@ const LiveScreen = () => {
     </SafeAreaView>
   );
 };
-
 
 const styles = StyleSheet.create({
   safeArea: {
@@ -355,7 +284,6 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 5,
   },
-
 
 });
 

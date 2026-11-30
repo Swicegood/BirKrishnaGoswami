@@ -82,7 +82,7 @@ async function schedulePushNotification() {
   });
 }
 
-async function registerForPushNotificationsAsync() {
+export async function registerForPushNotificationsAsync() {
   let token;
 
   if (Platform.OS === 'android') {
@@ -127,7 +127,7 @@ async function registerForPushNotificationsAsync() {
       console.error('An error occurred:', error);
     }
   } else {
-    alert('Must use physical device for Push Notifications');
+    console.info('Push notifications are unavailable in the simulator; skipping registration.');
   }
 
   return token;

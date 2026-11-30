@@ -1,7 +1,8 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet,
-  ScrollView, Image, Dimensions, ActivityIndicator,
+  ScrollView, Image, ActivityIndicator,
   TouchableOpacity, Platform
 } from 'react-native';
 import { collection, query, orderBy, getDocs } from "firebase/firestore";
@@ -9,8 +10,6 @@ import Swiper from 'react-native-swiper';
 import { db } from './api/firebase';
 import RenderHTML from 'react-native-render-html';
 import GuageView from '../components/GuageView';
-
-const contentWidth = Dimensions.get('window').width;
 
 function formatDate(dateString) {
   if (!dateString || dateString.split('/').length !== 3) {
@@ -28,54 +27,14 @@ function formatDate(dateString) {
   return `${month} ${day}, ${year}`;
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  return Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-}
-
 const BlogScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
+
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  const onSetWidth = (width: number) => {
-    console.log('BlogScreen width: ', width);
-    setWidth(width);
-  };
-
-const [height, setHeight] = useState(Dimensions.get('window').height);
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-  };
 
   useEffect(() => {
     const fetchBlogEntries = async () => {
@@ -103,13 +62,13 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
 
   const renderBlogPost = (post, index) => (
     <ScrollView style={styles.container} key={index}>
-      <GuageView onSetWidth={onSetWidth} onSetOrientation={onSetOrientation}>
+      <GuageView>
         <Image
           source={require('../assets/images/Blog_Puppets.png')}
           style={{
             width: width,
-            height: (isTablet() || Platform.OS === 'web') ? 300 : orientation === 'LANDSCAPE' ? 160 : 250,
-            resizeMode: (isTablet() || Platform.OS === 'web' || orientation === 'LANDSCAPE') ? 'contain' : 'cover'
+            height: (appLayout.isExpanded || Platform.OS === 'web') ? 300 : orientation === 'LANDSCAPE' ? 160 : 250,
+            resizeMode: (appLayout.isExpanded || Platform.OS === 'web' || orientation === 'LANDSCAPE') ? 'contain' : 'cover'
           }}
         />
       </GuageView>
@@ -117,12 +76,12 @@ const [height, setHeight] = useState(Dimensions.get('window').height);
       <Text style={styles.title}>{post.title.toUpperCase()}</Text>
       <View style={styles.textContainer}>
         <RenderHTML
-          contentWidth={(contentWidth * 0.9)}
+          contentWidth={Math.max(1, width - 40)}
           source={{ html: post.text }}
           baseStyle={{
             fontFamily: 'UbuntuRegular',
             fontSize: 20,
-            ...(orientation === 'LANDSCAPE' && !isTablet() && Platform.OS !== 'web'
+            ...(orientation === 'LANDSCAPE' && !appLayout.isExpanded && Platform.OS !== 'web'
               ? { paddingLeft: 100, paddingRight: 100 }
               : {})
           }}

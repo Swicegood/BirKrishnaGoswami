@@ -1,14 +1,13 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, ScrollView,
-  ActivityIndicator, Dimensions, Platform
+  ActivityIndicator, Platform
 } from 'react-native';
 import { collection, query, orderBy, limit, getDocs, where, Query, QuerySnapshot } from "firebase/firestore";
 import { useLocalSearchParams } from 'expo-router';
 import { db } from './api/firebase';
 import RenderHTML from 'react-native-render-html';
-
-const contentWidth = Dimensions.get('window').width;
 
 function formatDate(dateString) {
   if (!dateString || dateString.split('/').length !== 3) {
@@ -25,6 +24,8 @@ function formatDate(dateString) {
 }
 
 const ReadVPNowScreen = () => {
+  const { width } = useAppLayout();
+  const contentWidth = Math.max(1, width - 40);
   const { offeringDate, index } = useLocalSearchParams<{ offeringDate: string, index: string }>();
   const [text, setText] = useState('');
   const [date, setDate] = useState('');

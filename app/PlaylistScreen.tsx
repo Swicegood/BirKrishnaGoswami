@@ -1,12 +1,12 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ActivityIndicator, FlatList, Dimensions, Platform, TouchableOpacity, Text, ScrollView } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, FlatList, Platform, TouchableOpacity, Text, ScrollView } from 'react-native';
 import VideoItem from '../components/VideoItem';
 import { Link } from 'expo-router';
 import { useLocalSearchParams } from 'expo-router';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from './api/firebase';
 import GuageView from '../components/GuageView';
-import * as ScreenOrientation from 'expo-screen-orientation';
 import mockPlaylistData from '../components/mockPlaylistData';
 import useIsMobileWeb from '../hooks/useIsMobileWeb'; // Adjust the import path as needed
 
@@ -35,75 +35,23 @@ interface FirebaseFunctionError {
   details?: any;
 }
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  return Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-};
-
 const PlaylistScreen = ({ id: propId }: { id?: string }) => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const { id } = useLocalSearchParams<{ id: string }>();
   const final_id = propId || id;
   const [videos, setVideos] = useState<Video[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [videoHeight, setVideoHeight] = useState<number>(0);
-  const [videoWidth, setVideoWidth] = useState<number>(0);
   const [nextPageToken, setNextPageToken] = useState<string | null>(null);
 
   const [isLastPage, setIsLastPage] = useState(false);
   const [pageAlreadyLoaded, setPageAlreadyLoaded] = useState(false);
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
+
   const isMobileWeb = useIsMobileWeb();
 
   const USE_MOCK_DATA = false;
 
-  const onSetWidth = (width: number) => {
-    console.log('PlaylistScreen width: ', width);
-    setWidth(width);
-  };
 
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-  };
-
-  useEffect(() => {
-    const fetchDimensions = async () => {
-      const height = await getVideoHeight();
-      const width = await getVideoWidth();
-      setVideoHeight(height);
-      setVideoWidth(width);
-    };
-
-    fetchDimensions();
-  }, []);
 
   useEffect(() => {
     setVideos([]);
@@ -202,40 +150,6 @@ const PlaylistScreen = ({ id: propId }: { id?: string }) => {
     setPageAlreadyLoaded(false);
   };
 
-  async function getVideoHeight() {
-    try {
-      const orientation = await ScreenOrientation.getOrientationAsync();
-      const screenWidth = Dimensions.get('window').width;
-      const screenHeight = Dimensions.get('window').height;
-
-      if (orientation === ScreenOrientation.Orientation.PORTRAIT_UP || orientation === ScreenOrientation.Orientation.PORTRAIT_DOWN) {
-        return screenWidth * 9 / 16;
-      } else {
-        return screenHeight - NAVBAR_HEIGHT;
-      }
-    } catch (error) {
-      console.error('Failed to get video height:', error);
-      return 0;
-    }
-  }
-
-  async function getVideoWidth() {
-    try {
-      const orientation = await ScreenOrientation.getOrientationAsync();
-      const screenWidth = Dimensions.get('window').width;
-      const screenHeight = Dimensions.get('window').height;
-
-      if (orientation === ScreenOrientation.Orientation.PORTRAIT_UP || orientation === ScreenOrientation.Orientation.PORTRAIT_DOWN) {
-        return screenWidth;
-      } else {
-        return (screenHeight - NAVBAR_HEIGHT) * 16 / 9;
-      }
-    } catch (error) {
-      console.error('Failed to get video width:', error);
-      return 0;
-    }
-  }
-
   const renderVideoItem = (item: Video) => (
     <Link key={item.id} href={{ pathname: '/YoutubePlayer', params: { id: item.id } }} asChild>
       <TouchableOpacity style={{ paddingTop: 10 }}>
@@ -278,7 +192,7 @@ const PlaylistScreen = ({ id: propId }: { id?: string }) => {
   const ListComponent = Platform.OS === 'web' ? ScrollView : View;
 
   return (
-    <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth} flex={1}>
+    <GuageView flex={1}>
       {isMobileWeb ? (
         <ScrollView
           contentContainerStyle={styles.scrollViewContent}

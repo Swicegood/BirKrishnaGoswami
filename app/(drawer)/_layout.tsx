@@ -1,3 +1,4 @@
+import useAppLayout, { appScreenLayout } from '../../hooks/useAppLayout';
 
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useColorScheme, useWindowDimensions, Platform } from 'react-native';
@@ -5,17 +6,14 @@ import CustomHeader from '../../components/CustomHeader';
 import CustomBackHeader from '../../components/CustomBackHeader';
 import { Drawer } from 'expo-router/drawer';
 import React, { useState, useEffect } from 'react';
-import { View, Text, Dimensions, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { Entypo, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import logger from '../../utils/logger';
 
-
-const windowHeight = Dimensions.get('window').height;
-
 function CustomDrawerContent() {
-  const windowDimensions = useWindowDimensions();
+  const windowDimensions = useAppLayout();
   const isLandscape = windowDimensions.width > windowDimensions.height;
   const isApple = Platform.OS === 'ios';
 
@@ -27,10 +25,10 @@ function CustomDrawerContent() {
 
   // Debug logging for drawer
   useEffect(() => {
-    logger.info('Drawer rendered', { 
-      isDebugEnabled: logger.isDebugEnabled(), 
+    logger.info('Drawer rendered', {
+      isDebugEnabled: logger.isDebugEnabled(),
       orientation: isLandscape ? 'LANDSCAPE' : 'PORTRAIT',
-      platform: Platform.OS 
+      platform: Platform.OS
     }, 'Drawer');
   }, [isLandscape]);
 
@@ -43,7 +41,7 @@ function CustomDrawerContent() {
       return false;
     }
   });
-  
+
   useEffect(() => {
     // Check debug mode periodically in case it's not available initially
     const checkDebugMode = () => {
@@ -57,20 +55,19 @@ function CustomDrawerContent() {
         console.error('Error checking debug mode:', error);
       }
     };
-    
+
     // Check immediately
     checkDebugMode();
-    
+
     // Check again after a short delay to catch late-loading environment variables
     const timeout = setTimeout(checkDebugMode, 1000);
-    
+
     return () => clearTimeout(timeout);
   }, [debugMode]);
 
-
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.drawerContent}>
+      <ScrollView style={styles.drawerContent} contentContainerStyle={{ flexGrow: 1 }}>
         <View style={styles.header}>
           <View />
           <Image
@@ -79,7 +76,7 @@ function CustomDrawerContent() {
           />
           <Text style={styles.headerText}>H. H. Bir Krishna Goswami Maharaja</Text>
         </View>
-        {orientation === 'PORTRAIT' ? (
+        {(
           <View style={styles.content}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Image source={require('../../assets/images/about.png')} style={styles.smalllogo} />
@@ -114,51 +111,13 @@ function CustomDrawerContent() {
               </Link>
             </View>
           </View>
-        ) : (
-          <View style={styles.content}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Image source={require('../../assets/images/about.png')} style={styles.smalllogo} />
-              <Link href="./BioScreen" asChild>
-                <Text style={styles.aboutText}>    About        </Text>
-              </Link>
-              <Link href="./TravelScreen" asChild>
-                <Text style={styles.aboutText}>
-                  <MaterialCommunityIcons name='calendar-clock-outline' size={18} color='black' />    Travel Schedule
-                </Text>
-              </Link>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Link href="./NewsScreen" asChild>
-                <Text style={styles.drawerText}>
-                  <Ionicons name='newspaper-outline' size={18} color='black' />    News
-                </Text>
-              </Link>
-                {isApple ?
-                   <Link href="https://apps.apple.com/us/app/apple-store/6449051568" asChild>
-                   <Text style={{ ...styles.drawerText, paddingLeft: 40 }}>
-                     <Entypo name="download" size={18} color="#ED4D4E" />    Downloads
-                   </Text>
-               </Link>
-                  : null
-                }
-            </View>
-            {/* Hidden debug link at bottom of white section */}
-            <View style={{ position: 'absolute', bottom: 10, left: 40 }}>
-              <Link href="../DebugLogsScreen" asChild>
-                <Text style={{ color: '#FFFFFF', backgroundColor: '#FFFFFF', fontSize: 12, padding: 4 }}>
-                  Debug Logs
-                </Text>
-              </Link>
-            </View>
-          </View>
         )}
         <View style={styles.footer}>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
-
 
 /**
  * You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
@@ -179,7 +138,7 @@ export default function DrawerLayout() {
     : undefined;
 
   return (
-    <Drawer
+    <Drawer screenLayout={appScreenLayout}
       drawerContent={() => {
         return <CustomDrawerContent />
       }}
@@ -240,7 +199,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#ED4D4E',
     alignItems: 'center',
     justifyContent: 'center',
-    height: .2 * windowHeight,
+    minHeight: 150,
+    paddingVertical: 12,
   },
   headerText: {
     color: '#fff',
@@ -250,13 +210,14 @@ const styles = StyleSheet.create({
   content: {
     backgroundColor: 'white',
     paddingLeft: 40,
-    height: .67 * windowHeight,
+    flexGrow: 1,
+    paddingBottom: 45,
   },
   footer: {
     backgroundColor: '#ED4D4E',
     alignItems: 'center',
     justifyContent: 'center',
-    height: .15 * windowHeight,
+    minHeight: 30,
   },
   drawerContent: {
     flex: 1,

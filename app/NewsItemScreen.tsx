@@ -1,20 +1,11 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet,
-  ScrollView, Image, Dimensions, SafeAreaView, Platform
+  ScrollView, Image, SafeAreaView, Platform
 } from 'react-native';
 import { useLocalSearchParams, Link } from 'expo-router';
 import GuageView from '../components/GuageView';
-
-const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  console.log('isTablet: ', isLandscape);
-  return isLandscape
-};
 
 function formatDate(dateString) {
   if (!dateString || dateString.split('/').length !== 3) {
@@ -33,42 +24,11 @@ function formatDate(dateString) {
 }
 
 const NewsItemScreen = () => {
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
   const { newsItem } = useLocalSearchParams<{ newsItem: string }>();
   const parsedNewsItem = JSON.parse(newsItem);
 
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
-
-  const onSetWidth = (width: number) => {
-    console.log('NewsItemScreen width: ', width);
-    setWidth(width);
-  };
-
- const onSetOrientation = (orientation: string) => {
-if (Platform.OS === 'web') {
-handleOrientationChange(orientation);
-} else {
-setOrientation(orientation);
-}
-};
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -78,22 +38,22 @@ setOrientation(orientation);
     }
   }, []);
 
-  const scrollViewStyle = Platform.OS === 'web' 
+  const scrollViewStyle = Platform.OS === 'web'
     ? { height: '100vh', overflowY: 'scroll' as 'scroll' }
     : styles.scrollViewStyle;
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+      <GuageView>
         {orientation === 'PORTRAIT' ? (
           <ScrollView style={scrollViewStyle}>
-            <Image 
-              source={{ uri: parsedNewsItem.url }} 
-              style={{ 
-                width: width, 
-                height: width * 0.6, 
-                resizeMode: (Platform.OS === 'web' || isTablet()) ? 'contain' : 'cover'
-              }} 
+            <Image
+              source={{ uri: parsedNewsItem.url }}
+              style={{
+                width: width,
+                height: width * 0.6,
+                resizeMode: (Platform.OS === 'web' || appLayout.isExpanded) ? 'contain' : 'cover'
+              }}
             />
             <View style={styles.content}>
               <Text style={styles.date}>{formatDate(parsedNewsItem.date)}</Text>
@@ -107,13 +67,13 @@ setOrientation(orientation);
         ) : (
           <ScrollView style={scrollViewStyle} contentContainerStyle={styles.landscapeContainer}>
             <View style={styles.landscapeImageContainer}>
-              <Image 
-                source={{ uri: parsedNewsItem.url }} 
-                style={{ 
-                  width: width * 0.5, 
+              <Image
+                source={{ uri: parsedNewsItem.url }}
+                style={{
+                  width: width * 0.5,
                   height: '60%',
-                  resizeMode: (Platform.OS === 'web' || isTablet()) ? 'contain' : 'cover'
-                }} 
+                  resizeMode: (Platform.OS === 'web' || appLayout.isExpanded) ? 'contain' : 'cover'
+                }}
               />
             </View>
             <View style={styles.landscapeContent}>

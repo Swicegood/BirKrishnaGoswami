@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Image, StyleSheet, Dimensions, TouchableOpacity, Platform, Text } from 'react-native';
+import { View, Image, StyleSheet, TouchableOpacity, Platform, Text } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
 const PhotosScreen = () => {
@@ -50,8 +50,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
-    width: Dimensions.get('window').width,
-    height: Dimensions.get('window').height,
+    width: '100%',
+    height: '100%',
   },
   prevButton: {
     position: 'absolute',

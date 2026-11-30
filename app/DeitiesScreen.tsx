@@ -1,4 +1,5 @@
-import { View, Dimensions, Image, Text } from 'react-native';
+import useAppLayout from '../hooks/useAppLayout';
+import { View, Image, Text } from 'react-native';
 import React, { useEffect, useState, useMemo } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 
@@ -7,10 +8,11 @@ import Gallery from 'react-native-image-gallery/src/Gallery';
 type RawParams = Record<string, string | string[] | undefined>;
 
 const PhotosScreen = () => {
+  const { width, height } = useAppLayout();
   // TEMPORARY FIX: React 19 compatibility issue with expo-router v5.1.6
   // The useLocalSearchParams hook triggers "Expected ref to be a function" error
   // This is a known compatibility issue that will be resolved when expo-router is updated for React 19
-  
+
   // For now, provide fallback data so the component can render without crashing
   const rawParams: Record<string, string | string[] | undefined> = {
     // TODO: Replace with actual URL parameter parsing when expo-router is React 19 compatible
@@ -31,7 +33,7 @@ const PhotosScreen = () => {
       console.warn('No imagesSlice provided to DeitiesScreen');
       return;
     }
-    
+
     // Set initial placeholder images (avoid require() at module level for React 19 compatibility)
     const imageUrls = imagesSlice.split(',');
     const initialImages = imageUrls.map(() => ({ source: { uri: '' }, dimensions: { width: 600, height: 600 } }));
@@ -45,7 +47,7 @@ const PhotosScreen = () => {
       console.warn('No imagesSlice provided to DeitiesScreen');
       return;
     }
-    
+
     // Split the string into an array of strings
     const imageUrls = imagesSlice.split(',');
 
@@ -75,7 +77,7 @@ const PhotosScreen = () => {
   console.log('[DeitiesScreen] Gallery type:', typeof Gallery);
   console.log('[DeitiesScreen] Gallery value:', Gallery);
   console.log('[DeitiesScreen] Gallery constructor:', Gallery?.constructor?.name);
-  
+
   // Safety check for Gallery component at runtime (it's a class, not a function)
   if (!Gallery || (typeof Gallery !== 'function' && typeof Gallery !== 'object')) {
     console.error('[DeitiesScreen] Gallery check failed:', {
@@ -106,7 +108,7 @@ const PhotosScreen = () => {
   return (
     <View style={{ flex: 1 }}>
       <Gallery
-        style={{ flex: 1, backgroundColor: 'black', width: Dimensions.get('window').width, height: 300}}
+        style={{ flex: 1, backgroundColor: 'black', width, height}}
         images={images}
         // additional props
       />

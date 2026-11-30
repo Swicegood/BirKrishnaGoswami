@@ -1,6 +1,7 @@
+import useAppLayout from '../hooks/useAppLayout';
 import React, { useState, useEffect } from 'react';
 import {
-  Dimensions, FlatList, Image, TouchableOpacity, StyleSheet,
+  FlatList, Image, TouchableOpacity, StyleSheet,
   Platform, Text, ScrollView, View
 } from 'react-native';
 import { Link } from 'expo-router';
@@ -10,24 +11,15 @@ import { db } from './api/firebase';
 import GuageView from '../components/GuageView';
 import useIsMobileWeb from '../hooks/useIsMobileWeb';
 
-
-const screenWidth = Dimensions.get('window').width;
-
 type ImageItem = {
   url: string;
   id: string;
   description: string;
 };
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  return Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-}
-
-
 const GalleryComponent = () => {
-
+  const appLayout = useAppLayout();
+  const { orientation, width, height } = appLayout;
 
   // Create an array of 15 placeholder ImageItem objects
   const placeholderImages: ImageItem[] = new Array(15).fill({
@@ -39,13 +31,9 @@ const GalleryComponent = () => {
   // Set the initial state to the placeholder ImageItem objects
   const [images, setImages] = useState<ImageItem[]>(placeholderImages);
 
-  const [orientation, setOrientation] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [width, setWidth] = useState(Dimensions.get('window').width);
-  const [height, setHeight] = useState(Dimensions.get('window').height);
   const aspectRatio = width / height;
-  const [numColumns, setNumColumns] = useState(2);
+  const numColumns = appLayout.columns;
   const isMobileWeb = useIsMobileWeb();
-
 
   useEffect(() => {
     const newImages: ImageItem[] = [];
@@ -71,43 +59,7 @@ const GalleryComponent = () => {
   }
     , []);
 
-  const onSetWidth = (width: number) => {
-    setWidth(width);
-  }
 
-  const ORIENTATION_THRESHOLD = 0.1; // 10% threshold
-
-
-
-  const handleOrientationChange = () => {
-    const newWidth = Dimensions.get('window').width;
-    const newHeight = Dimensions.get('window').height;
-    const aspectRatio = newWidth / newHeight;
-    const previousAspectRatio = width / height;
-
-    // Only change orientation if the aspect ratio change is significant
-    if (Math.abs(aspectRatio - previousAspectRatio) > ORIENTATION_THRESHOLD) {
-      const newOrientation = newWidth > newHeight ? 'LANDSCAPE' : 'PORTRAIT';
-      setOrientation(newOrientation);
-    }
-
-    setWidth(newWidth);
-    setHeight(newHeight);
-    console.log('HandleOrientation Called :', orientation);
-  }
-
-
-  const onSetOrientation = (orientation: string) => {
-    if (Platform.OS === 'web') {
-      handleOrientationChange(orientation);
-    } else {
-      setOrientation(orientation);
-    }
-  };
-
-  useEffect(() => {
-    setNumColumns(orientation === 'LANDSCAPE' ? 4 : isTablet() ? 3 : 2);
-  }, [orientation]);
 
   const renderContent = () => (
       <FlatList
@@ -118,7 +70,7 @@ const GalleryComponent = () => {
         renderItem={({ item, index }) => (
           <Link href={{ pathname: "./PicturesScreen", params: { id: item.id } }} asChild>
             <TouchableOpacity style={{ padding: 20, borderRadius: 10 }}>
-              <Image source={item.url ? { uri: item.url } : placeholderImage} style={{ width: isTablet() || Platform.OS === 'web' ? (width / numColumns) - 40 : (screenWidth / 2) - 40, height: isMobileWeb ? 150 : isTablet() || Platform.OS == 'web' ? 280 : 170, borderRadius: 10 }} />
+              <Image source={item.url ? { uri: item.url } : placeholderImage} style={{ width: Math.max(1, width / numColumns - 40), height: isMobileWeb ? 150 : appLayout.isExpanded || Platform.OS == 'web' ? 280 : 170, borderRadius: 10 }} />
               <Text style={[styles.text, { flexShrink: 1 }]}>{item.description}</Text>
             </TouchableOpacity>
           </Link>
@@ -127,7 +79,7 @@ const GalleryComponent = () => {
   );
 
   return (
-    <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+    <GuageView>
       {Platform.OS === 'web' ? (
         <ScrollView style={{ height: '100vh', paddingBottom: 100 }}>
           <View style={{ minHeight: '100%' }}>

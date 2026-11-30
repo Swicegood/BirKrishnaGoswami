@@ -1,51 +1,28 @@
+import useAppLayout from '../hooks/useAppLayout';
 import { Text, View } from './Themed';
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, Image, Dimensions, Platform } from 'react-native';
+import { StyleSheet, TouchableOpacity, Image, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import GuageView from './GuageView';
-
 
 type DrawerParamList = {
   Home: undefined;
   // Add other routes here
 };
 
-const isTablet = () => {
-  const { width, height } = Dimensions.get('window');
-  const aspectRatio = width / height;
-  const isLandscape = Math.min(width, height) >= 600 && (aspectRatio > 1.2 || aspectRatio < 0.9);
-  console.log('isTablet: ', isLandscape);
-  return isLandscape
-}
-
 function CustomHeader() {
+  const appLayout = useAppLayout();
+  const { orientation, width } = appLayout;
   const navigation = useNavigation();
-  const [ orientation, setOrientation ] = useState(Dimensions.get('window').width > Dimensions.get('window').height ? 'LANDSCAPE' : 'PORTRAIT');
-  const [ width, setWidth ] = useState(Dimensions.get('window').width);
 
-  const onSetWidth = (width: number) => {
-    setWidth(width);
-  };
-
-  const onSetOrientation = (orientation: string) => {
-    if ( ( Platform.OS === 'android' && ! isTablet() ) ||  Platform.OS === 'web') {
-      if (orientation === 'LANDSCAPE') {
-        setOrientation('PORTRAIT');
-      } else {
-        setOrientation('LANDSCAPE');
-      }
-      return;
-    }
-    setOrientation(orientation);
-  }
 
   return (
     <>
       <StatusBar style="light" />
       <SafeAreaView style={styles.safeArea} edges={['right', 'top', 'left']}>
-      <GuageView onSetOrientation={onSetOrientation} onSetWidth={onSetWidth}>
+      <GuageView>
         <View style={styles.header}>
           <TouchableOpacity style={styles.menuButton} onPress={() => navigation.openDrawer()}>
             <Text style={styles.menuText}>☰</Text>
