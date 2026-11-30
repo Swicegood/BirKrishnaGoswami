@@ -33,7 +33,7 @@
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
-      "versionCode": 42,
+      "versionCode": 43,
       "userInterfaceStyle": "light",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/bkgsquare.png",
@@ -51,6 +51,7 @@
       "expo-router",
       "expo-font",
       "./plugins/withExifInterface",
+      "./plugins/withAndroidAuto",
       "./plugins/withHermesEnabled",
       "./plugins/withIosAdaptiveLayout",
       "./plugins/withIosSceneDelegate",
