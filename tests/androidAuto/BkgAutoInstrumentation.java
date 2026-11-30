@@ -3,6 +3,7 @@ package com.iskcon.birkrishnagoswami;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.media.MediaMetadata;
 import android.media.browse.MediaBrowser;
 import android.media.session.MediaController;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-/** Exercises the same exported MediaBrowserService used by Android Auto, with no Activity. */
+/** Exercises Android Auto media browsing; phone mode additionally opens the real Activity. */
 public class BkgAutoInstrumentation extends Instrumentation {
   private MediaBrowser browser;
   private MediaController controller;
@@ -129,6 +130,18 @@ public class BkgAutoInstrumentation extends Instrumentation {
         controller.getTransportControls().playFromMediaId(recent.get(1).getMediaId(), null);
         waitForPlaying(recent.get(1).getMediaId());
         check(true, "recent category selection uses its own native queue");
+        if ("phone".equals(mode)) {
+          int queueSize = controller.getQueue().size();
+          long position = controller.getPlaybackState().getPosition();
+          Intent launch = getTargetContext().getPackageManager().getLaunchIntentForPackage(getTargetContext().getPackageName());
+          check(launch != null, "phone launcher entry exists");
+          Activity phone = startActivitySync(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+          SystemClock.sleep(6000);
+          check(phone != null && !phone.isFinishing(), "actual phone Activity remains open after car selection");
+          waitForPlaying(recent.get(1).getMediaId());
+          check(controller.getQueue().size() == queueSize, "opening phone preserves car queue");
+          check(controller.getPlaybackState().getPosition() > position + 500, "opening phone preserves advancing car playback");
+        }
         controller.getTransportControls().pause();
       }
     } catch (Throwable error) {

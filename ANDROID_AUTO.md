@@ -159,3 +159,19 @@ The original Play app remains version code 42, installer `com.android.vending`, 
 **Still requires the physical Ranger:** reconnect the Pixel to the Ranger's Android Auto data port while parked, open **BKG Auto Test**, select the second Campu track, and confirm audible car-speaker sound and pause/play/next/previous. Then try a Recent item, a second-page Course track, and one cable reconnect with the phone locked. Settings are already prepared; do not search for the unchanged Play app label **Bir Krishna Goswami** as the test entry. This session verifies real Pixel playback state and actual Android Auto UI through DHU, but does not establish audible Ranger output, steering-wheel controls, call/audio-focus handling, or all physical phone UI regression cases.
 
 Evidence is in `artifacts/android-auto/launcher-2026-11-30/` (ignored by Git): `customize-launcher-before.png`, `unknown-sources-before.png`, `unknown-sources-after.png`, `dhu-launcher.png`, `dhu-playing.png`, `dhu-next-track.png`, `dhu-previous-track.png`, `dhu-course-pages.png`, `dhu-page-two-playing.png`, `dhu-recent-playing.png`, `dhu-reconnected.png`, `dhu-launcher-reconnected.png`, and matching native media-session snapshots. No Google Play upload, submission, or release occurred.
+
+
+## Shared production release preparation — 2026-11-30
+
+Jeff reports successful testing in the real vehicle and explicitly requested publication. That is owner-reported physical-car validation; the individual vehicle cases were not independently observed in this session.
+
+The production Android candidate is **1.6.2 (43)**, package `com.iskcon.birkrishnagoswami`, from source commit `c2a3d3e80512ef4db747ebd108e2e42d57c78992`. The separate BKG Auto Test identity is not the release identity. The newer phone/iPhone Duo changes were preserved in commit `abd8b88`, and the existing CarPlay branch was imported and merged with Android Auto. The original `/Users/jaga/BKGOneStopShop` checkout's `main` branch was fast-forwarded to this combined source. Android and iOS therefore continue from one shared repository and history, with platform-specific integrations. The separate CarPlay checkout and its submitted iOS 1.6.2 (46) were not changed or submitted again.
+
+All 47 tests in 14 combined phone, catalog, notification, CarPlay and Android Auto suites passed. Clean Android prebuild generation confirms the production package/version, media declaration, native catalog initializer and Hermes setting. The dependency lockfile is now tracked; native patches retain actual source changes while generated Android build outputs were removed. Release Gradle generation retains the previously proven 1 GB metaspace setting.
+
+EAS production build `a6814ef4-af8b-4287-9977-465a3ea19c03` uses the existing remote signing key (certificate SHA-256 matches Play build 42). A local signing-key download was rejected by automatic approval review before execution, and no credentials file was downloaded. The remote-signing route keeps the private key on EAS without creating or changing credentials. Its build output and Play release status must be verified separately before calling this update published.
+
+
+Production publishing follow-up: Google Play now shows **Changes in review** for **1.6.2 (43)**, with automatic full rollout after approval. Android Auto is Active and the same artifact is available to internal testers. See [ANDROID_AUTO_RELEASE.md](ANDROID_AUTO_RELEASE.md) for the signed artifact, combined source, verification evidence and remaining Google checks.
+
+To repeat the actual car-to-phone handoff check on an isolated test device, run the instrumentation with `-e mode phone`. This additionally opens the real launcher Activity while a car-selected item is playing and verifies that its track, queue and advancing position are preserved.
