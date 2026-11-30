@@ -61,6 +61,8 @@ References: [Google car-app testing](https://developer.android.com/training/cars
 
 ## Verification record
 
+This is a dated record; the physical Pixel and Android Auto display checks below supersede the initial pending items.
+
 Observed on 2026-11-24:
 
 - **Unit/mocked checks:** 10 tests passed across catalog completeness, pagination, stable IDs/real URLs, natural and corrected audiobook order, malformed/failed data, and Android-only publishing.
@@ -105,7 +107,7 @@ Evidence and SHA-256 checksums: `artifacts/android-auto/pixel-3a-2026-11-27/`. T
 ### Short parked Ranger test
 
 1. Keep the Ranger parked. Unlock the Pixel, open **BKG Auto Test** once, then connect it to the Ranger's Android Auto USB data port using a data cable.
-2. If BKG Auto Test is absent from Android Auto, enable Android Auto developer mode (tap its version details 10 times), then Developer settings → Unknown sources, and check Customize launcher. Select **BKG Auto Test** for this test; the Play app is still installed separately.
+2. On the tested Pixel, Android Auto developer mode and Developer settings → Unknown sources are already enabled with Jeff’s approval (2026-11-30), and **BKG Auto Test** is checked in Customize launcher. Select **BKG Auto Test** for this test; the Play app is still installed separately. If it is absent, report that before changing other settings.
 3. On the Ranger display: Audio library → Audio Books / Ananda Vrindavan Campu → the second track (Vrindavan 01-02). Confirm the displayed title and audible car-speaker sound; test next, previous, pause, and play. Test seeking only when the display offers it.
 4. Select a different item in Recent audio, then test a second-page track in Course / Bhagavad Gita. Lock the phone and confirm car playback continues; disconnect/reconnect once and confirm the catalog and playback can be reached again.
 
@@ -133,3 +135,27 @@ After access is available, reconnect DHU and verify the actual Android Auto laun
 A separate observation was recorded: the unchanged Play app logged an Expo background-fetch TaskBroadcastReceiver NullPointerException. The test package had no captured AndroidRuntime crash. The Play app was left intact; that receiver crash is separate from the test package's missing-launcher investigation.
 
 Evidence is in `artifacts/android-auto/ranger-2026-11-29/`, including installed APK hash comparisons, media declarations/descriptor, current native browse output, the DHU phone-start prompt screenshot, and the separate crash log. Official guidance rechecked: [Android Auto media declaration](https://developer.android.com/training/cars/media/auto), [real-car testing / Unknown sources](https://developer.android.com/training/cars/testing#allow-unknown-sources), and [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu). No Play upload, submission, or release occurred.
+
+
+## Android Auto launcher and display verified — 2026-11-30
+
+The exact authorized Pixel 3a (`93DAY0A043`, sargo, Android 12 / API 32) was unlocked by Jeff. Its Android Auto version remains 18.0.664264-release. The installed **BKG Auto Test** package and APK are unchanged from the previously verified side-by-side build; no rebuild or reinstall was needed.
+
+**Visibility cause and approved fix:** Customize launcher already contained **BKG Auto Test**, with its checkbox checked and A–Z sorting. The Android Auto developer menu was not yet enabled, and its **Unknown sources** setting was off. Jeff explicitly approved enabling both Android Auto developer mode and Unknown sources for this sideloaded media test. These two settings were enabled and remain enabled for the parked Ranger retest. All other visible developer checkboxes retained their previous values, and the launcher checkbox was left unchanged. No installer provenance, Play Protect setting, general Android unknown-app installation permission, lock setting, or app data was changed. This follows Google's [supported sideloaded media-app testing route](https://developer.android.com/training/cars/testing#allow-unknown-sources).
+
+After that change, the real Android Auto launcher and media UI worked on this physical phone through Google's **Desktop Head Unit 2.0** on the Mac. These are Android Auto host interactions, distinct from the earlier native MediaBrowser instrumentation and from a physical Ranger test:
+
+- The Android Auto app grid displayed **BKG Auto Test**, and opening that entry rendered Recent audio and Audio library.
+- Audio library → Audio Books / Ananda Vrindavan Campu showed the corrected Prayers, Vrindavan, Seasons, Yamuna chapter order. Selecting the second track, **Vrindavan 01-02**, opened Now Playing and advanced to 0:05 of 14:10; the physical phone's native media session reported PLAYING.
+- Tapping pause on the display produced native PAUSED state; resume worked. Next selected **Seasons 01-03** and previous returned to **Vrindavan 01-02**, with the expected titles, durations, and advancing positions.
+- Course / Bhagavad Gita exposed pages **Tracks 1–60** and **Tracks 61–119**. The second item on the second page, **BG 09-06-08 — 2020-07-23 New Goloka**, played from the display (0:02 of 1:06:18, native PLAYING). This catches accidentally selecting the first track or using a first-page index for a later page.
+- Recent audio selection played **SB 03-24-06 — 2026-06-25 ISKCON Alachua** (0:01 of 1:10:12, native PLAYING).
+- A fresh USB DHU connection restored that BKG item on the dashboard and still showed **BKG Auto Test** in the app grid. Playback resumed under the phone's existing Start music automatically setting; it was paused before ending the test. Both successful DHU sessions exited cleanly.
+
+An earlier stale USB accessory session caused DHU framing/connection failures. Resetting the transient USB gadget connection with the device's supported `svc usb resetUsbGadget`, waiting for the same authorized ADB serial to reconnect, and starting a fresh normal DHU USB session resolved it. No saved USB default was changed (`sys.usb.config` remains `adb`). The final successful connection completed normal accessory negotiation and TLS; no lock or trust protection was bypassed. After the host exited, the lingering accessory connection was reset and the same ADB device reconnected with no accessory functions active. Jeff tapped **Stop head unit server** in Android Auto settings; ADB then confirmed its temporary DeveloperHeadUnitNetworkService was absent and no port forwards remained. Only the two explicitly approved persistent Android Auto developer settings remain enabled.
+
+The original Play app remains version code 42, installer `com.android.vending`, last update 2026-11-13 15:23:57, with data inode 45285 unchanged. Its separate app sandbox was never cleared, uninstalled, or replaced. The earlier phone smoke/native regression evidence still applies; this launcher fix changed no app code.
+
+**Still requires the physical Ranger:** reconnect the Pixel to the Ranger's Android Auto data port while parked, open **BKG Auto Test**, select the second Campu track, and confirm audible car-speaker sound and pause/play/next/previous. Then try a Recent item, a second-page Course track, and one cable reconnect with the phone locked. Settings are already prepared; do not search for the unchanged Play app label **Bir Krishna Goswami** as the test entry. This session verifies real Pixel playback state and actual Android Auto UI through DHU, but does not establish audible Ranger output, steering-wheel controls, call/audio-focus handling, or all physical phone UI regression cases.
+
+Evidence is in `artifacts/android-auto/launcher-2026-11-30/` (ignored by Git): `customize-launcher-before.png`, `unknown-sources-before.png`, `unknown-sources-after.png`, `dhu-launcher.png`, `dhu-playing.png`, `dhu-next-track.png`, `dhu-previous-track.png`, `dhu-course-pages.png`, `dhu-page-two-playing.png`, `dhu-recent-playing.png`, `dhu-reconnected.png`, `dhu-launcher-reconnected.png`, and matching native media-session snapshots. No Google Play upload, submission, or release occurred.
