@@ -78,7 +78,6 @@ yarn-error.*
 # macOS
 .DS_Store
 *.pem
-package-lock.json
 # local env files
 .env*.local
 
@@ -89,7 +88,6 @@ expo-env.d.ts
 # @end expo-cli
 
 build-*
-package-lock.json
 log.txt
 scratch*
 
