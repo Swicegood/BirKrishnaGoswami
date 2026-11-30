@@ -94,3 +94,6 @@ scratch*
 # Local Android Auto build and device-test evidence
 /android-auto-*.log
 /artifacts/android-auto/
+
+# Local CarPlay build and verification evidence
+/verification/

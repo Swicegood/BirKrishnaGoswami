@@ -11,3 +11,120 @@ index 43b2934..a3edc9f 100644
        }
        if (id == 0) return url
  
+diff --git a/node_modules/@rntp/player/ios/CarPlay/RNTPCarPlaySceneDelegate.swift b/node_modules/@rntp/player/ios/CarPlay/RNTPCarPlaySceneDelegate.swift
+--- a/node_modules/@rntp/player/ios/CarPlay/RNTPCarPlaySceneDelegate.swift
++++ b/node_modules/@rntp/player/ios/CarPlay/RNTPCarPlaySceneDelegate.swift
+@@ -10 +10 @@
+-class RNTPCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
++class RNTPCarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate, CPSessionConfigurationDelegate {
+@@ -12,0 +13 @@
++    private var sessionConfiguration: CPSessionConfiguration?
+@@ -25,0 +27 @@
++        sessionConfiguration = CPSessionConfiguration(delegate: self)
+@@ -47 +49 @@
+-        didDisconnect interfaceController: CPInterfaceController
++        didDisconnectInterfaceController interfaceController: CPInterfaceController
+@@ -57,0 +60 @@
++        sessionConfiguration = nil
+@@ -58,0 +62,5 @@
++    }
++
++    func sessionConfiguration(_ configuration: CPSessionConfiguration,
++                              limitedUserInterfacesChanged interfaces: CPLimitableUserInterface) {
++        rebuildTemplates()
+@@ -114,9 +122,2 @@
+-        let maxItems = CPListTemplate.maximumItemCount
+-        let truncated = maxItems > 0 ? Array(items.prefix(maxItems)) : items
+-
+-        let listItems: [CPListItem] = truncated.enumerated().map { (itemIndex, item) in
+-            buildListItem(item: item, parentItems: items, itemIndex: itemIndex)
+-        }
+-
+-        let section = CPListSection(items: listItems)
+-        let template = CPListTemplate(title: title, sections: [section])
++        let template = CPListTemplate(title: title, sections: [])
++        showPage(in: template, items: items, page: 0)
+@@ -123,0 +125 @@
++        template.tabImage = UIImage(systemName: categoryIndex == 0 ? "books.vertical" : "music.note.list")
+@@ -202,9 +204,2 @@
+-        let maxItems = CPListTemplate.maximumItemCount
+-        let truncated = maxItems > 0 ? Array(children.prefix(maxItems)) : children
+-
+-        let listItems = truncated.enumerated().map { (idx, child) in
+-            buildListItem(item: child, parentItems: children, itemIndex: idx)
+-        }
+-
+-        let section = CPListSection(items: listItems)
+-        let template = CPListTemplate(title: title, sections: [section])
++        let template = CPListTemplate(title: title, sections: [])
++        showPage(in: template, items: children, page: 0)
+@@ -211,0 +207,40 @@
++    }
++
++    // Vehicle limits vary at runtime. Change sections in place so display
++    // pagination never consumes another level of the navigation stack.
++    private func showPage(in template: CPListTemplate, items: [[String: Any]], page: Int) {
++        let reportedLimit = CPListTemplate.maximumItemCount
++        let limit = reportedLimit > 0 ? reportedLimit : 12
++        guard limit >= 3 else {
++            let message = CPListItem(text: "Browsing limited", detailText: "Your vehicle is limiting lists.")
++            message.isEnabled = false
++            template.updateSections([CPListSection(items: [message])])
++            return
++        }
++        let pageSize = items.count <= limit ? limit : limit - 2
++        let pageCount = max(1, (items.count + pageSize - 1) / pageSize)
++        let safePage = min(max(0, page), pageCount - 1)
++        let start = safePage * pageSize
++        let end = min(start + pageSize, items.count)
++        var rows = (start..<end).map { index in
++            buildListItem(item: items[index], parentItems: items, itemIndex: index)
++        }
++        if safePage > 0 {
++            let previous = CPListItem(text: "Previous Page", detailText: "Page \(safePage) of \(pageCount)")
++            previous.userInfo = "bkg-previous-page"
++            previous.handler = { [weak self, weak template] _, completion in
++                if let template { self?.showPage(in: template, items: items, page: safePage - 1) }
++                completion()
++            }
++            rows.insert(previous, at: 0)
++        }
++        if end < items.count {
++            let next = CPListItem(text: "Next Page", detailText: "Page \(safePage + 2) of \(pageCount)")
++            next.userInfo = "bkg-next-page"
++            next.handler = { [weak self, weak template] _, completion in
++                if let template { self?.showPage(in: template, items: items, page: safePage + 1) }
++                completion()
++            }
++            rows.append(next)
++        }
++        template.updateSections([CPListSection(items: rows)])
+@@ -232 +267,6 @@
+-        let playableItems = parentItems.filter { $0["url"] != nil }
++        let selected = parentItems[itemIndex]
++        let queueId = (selected["extras"] as? [String: Any])?["bkgQueueId"] as? String
++        let siblings = parentItems.filter { $0["url"] != nil }
++        // App range folders paginate the display, not the playback queue.
++        let grouped = queueId.map { bkgQueueItems(queueId: $0) } ?? []
++        let playableItems = grouped.isEmpty ? siblings : grouped
+@@ -245,0 +286,20 @@
++    }
++
++    private func bkgQueueItems(queueId: String) -> [[String: Any]] {
++        var seen = Set<String>()
++        func collect(_ items: [[String: Any]]) -> [[String: Any]] {
++            items.flatMap { item -> [[String: Any]] in
++                if let children = item["children"] as? [[String: Any]], item["url"] == nil {
++                    return collect(children)
++                }
++                guard item["url"] != nil,
++                    let extras = item["extras"] as? [String: Any],
++                    extras["bkgQueueId"] as? String == queueId,
++                    let mediaId = item["mediaId"] as? String,
++                    seen.insert(mediaId).inserted else { return [] }
++                return [item]
++            }
++        }
++        return BrowseTreeStore.shared.categories.flatMap { category in
++            collect(category["items"] as? [[String: Any]] ?? [])
++        }

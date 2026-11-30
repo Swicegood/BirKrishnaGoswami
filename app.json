@@ -4,7 +4,7 @@
     "slug": "bir-krishna-goswami",
     "newArchEnabled": true,
     "jsEngine": "hermes",
-    "version": "1.6.1",
+    "version": "1.6.2",
     "orientation": "default",
     "icon": "./assets/images/bkgsquare.png",
     "scheme": "myapp",
@@ -29,7 +29,7 @@
         ],
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "44",
+      "buildNumber": "46",
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
@@ -55,6 +55,7 @@
       "./plugins/withHermesEnabled",
       "./plugins/withIosAdaptiveLayout",
       "./plugins/withIosSceneDelegate",
+      "./plugins/withIosCarPlay",
       [
         "expo-build-properties",
         {

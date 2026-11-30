@@ -1,0 +1,43 @@
+# CarPlay audio entitlement request — submitted by Jeff
+
+Current status, updated 2026-11-28: entitlement assignment, production capability activation, approved profile renewal, separate test setup and physical test-app validation are complete. Jeff reported wireless CarPlay success without specifying individual controls or the app build. After his separate release instruction, **production 1.6.2 (46)** was validated, signed with the actual CarPlay-enabled App Store profile, uploaded/processed, and submitted. App Store Connect shows **Waiting for Review**, with automatic release after approval matching the prior version. Existing build 45 and the production phone app/data remain unchanged. See [CARPLAY_RELEASE.md](CARPLAY_RELEASE.md).
+
+History: Jeff manually submitted the request on November 24 and reported that the form did not ask which app. Treat it as already submitted and **do not submit it again**. The original submission answers and a request receipt were not inspected. The agent's earlier sign-in blocker before Jeff's manual submission is historical.
+
+## Local target-app reference
+
+| Field | Prepared value |
+| --- | --- |
+| App | Bir Krishna Goswami |
+| Request type | CarPlay Audio App using the CarPlay framework |
+| Entitlement | `com.apple.developer.carplay-audio` |
+| Existing bundle identifier | `com.isckon.birkrishnagoswami` |
+| Existing Apple app ID | `6483929882` |
+| Developer/seller | Jeff Swicegood, as shown on the public App Store listing |
+| Expected developer team | `VVJY9GX35J`, from the app's existing provisioning profile |
+| App Store URL | https://apps.apple.com/us/app/bir-krishna-goswami/id6483929882 |
+| Official request URL | https://developer.apple.com/contact/carplay/ |
+
+These details identify the intended local app. The form did not establish app-specific enablement; later signed-in portal verification and the approved activation confirmed it for this exact bundle identifier. The text below is the previously prepared content; it is not a record of the actual submitted answers.
+
+## Prepared app description and CarPlay use case
+
+Bir Krishna Goswami is an existing iOS app with an audio archive of recorded spiritual lectures, devotional songs, and audio books. We are requesting the CarPlay audio entitlement so listeners can browse the archive and select recordings directly on their vehicle's CarPlay display.
+
+The CarPlay interface provides By Book and All Audio browsing using native CarPlay list and tab templates, with the system's Now Playing controls. It supports play/pause, next/previous, and seeking through the app's shared native audio player. List paging adapts to the vehicle's row limits, and playback continues across browse pages. The current catalog contains 3,952 recordings, verified on November 24, 2026.
+
+The proposed CarPlay experience is limited to audio browsing and playback. The phone app's video, photo, blog, and news features are not presented in the CarPlay interface. A separate implementation has passed local catalog, native handler/AVPlayer, and Release simulator checks. We are seeking the entitlement to proceed with validation on a physical iPhone and CarPlay system.
+
+## Release follow-up
+
+The entitlement request was already submitted by Jeff; do not repeat it. The new production **1.6.2 (46)** App Review submission is also complete and waiting for Apple's review. No duplicate upload/submission or change to another version is needed. The exact receipt and release controls are in [CARPLAY_RELEASE.md](CARPLAY_RELEASE.md).
+
+Existing **1.6.1 build 45**, the production phone app/data and Android were preserved. No future monitoring automation was created.
+
+## Sources and evidence
+
+- [Official Apple request channel](https://developer.apple.com/contact/carplay/).
+- [Apple's CarPlay development instructions](https://developer.apple.com/documentation/carplay/preparing-your-ios-app-for-carplay-development), which identify the request channel and Terms and Conditions step.
+- [Existing app and developer identity](https://apps.apple.com/us/app/bir-krishna-goswami/id6483929882).
+- Local implementation notes: [CARPLAY.md](CARPLAY.md).
+- Machine-readable state: `verification/carplay-entitlement-request-status.json`.

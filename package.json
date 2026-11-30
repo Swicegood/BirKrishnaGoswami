@@ -1,7 +1,7 @@
 {
   "name": "bkgonestopshop",
   "main": "index.js",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "scripts": {
     "start": "expo start --dev-client",
     "android": "expo run:android",

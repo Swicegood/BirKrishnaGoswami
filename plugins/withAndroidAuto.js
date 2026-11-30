@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { withAndroidManifest, withMainApplication, withDangerousMod } = require('@expo/config-plugins');
+const { withAndroidManifest, withMainApplication, withDangerousMod, withGradleProperties } = require('@expo/config-plugins');
 
 module.exports = function withAndroidAuto(config) {
   config = withAndroidManifest(config, mod => {
@@ -11,6 +11,12 @@ module.exports = function withAndroidAuto(config) {
       'android:name': 'com.google.android.gms.car.application',
       'android:resource': '@xml/automotive_app_desc',
     }});
+    return mod;
+  });
+  config = withGradleProperties(config, mod => {
+    // Release lint/codegen exceeds Expo's default 512 MB metaspace on this app.
+    const memory = mod.modResults.find(entry => entry.type === 'property' && entry.key === 'org.gradle.jvmargs');
+    if (memory) memory.value = memory.value.replace('-XX:MaxMetaspaceSize=512m', '-XX:MaxMetaspaceSize=1g');
     return mod;
   });
   config = withMainApplication(config, mod => {

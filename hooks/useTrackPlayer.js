@@ -369,6 +369,10 @@ const useTrackPlayer = (onTrackLoaded) => {
       return;
     }
 
+    const queueSub = TrackPlayer.addEventListener(Event.QueueChanged, () => {
+      setPlaylist(TrackPlayer.getQueue());
+    });
+
     const mediaItemSub = TrackPlayer.addEventListener(Event.MediaItemTransition, ({ item, index }) => {
       logger.debug('TrackPlayer event received', {
         type: Event.MediaItemTransition,
@@ -447,6 +451,7 @@ const useTrackPlayer = (onTrackLoaded) => {
     });
 
     return () => {
+      queueSub.remove();
       mediaItemSub.remove();
       playbackStateSub.remove();
       isPlayingSub.remove();
