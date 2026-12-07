@@ -3,7 +3,7 @@ name: Expo Web App Pipeline
 agent:
   machine:
     type: e1-standard-2
-    os_image: ubuntu2004
+    os_image: ubuntu2404
 blocks:
   - name: Build
     task:
@@ -14,6 +14,8 @@ blocks:
         - name: Export Expo Web
           commands:
             - checkout
+            - nvm install 24.7.0
+            - sem-version node 24.7.0
             - node --version
             - npm --version
             - node scripts/prepare-ios-build.js

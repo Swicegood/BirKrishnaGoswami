@@ -4,7 +4,7 @@
     "slug": "bir-krishna-goswami",
     "newArchEnabled": true,
     "jsEngine": "hermes",
-    "version": "1.6.2",
+    "version": "1.6.4",
     "orientation": "default",
     "icon": "./assets/images/bkgsquare.png",
     "scheme": "myapp",
@@ -29,11 +29,11 @@
         ],
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "46",
+      "buildNumber": "51",
       "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
-      "versionCode": 43,
+      "versionCode": 45,
       "userInterfaceStyle": "light",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/bkgsquare.png",

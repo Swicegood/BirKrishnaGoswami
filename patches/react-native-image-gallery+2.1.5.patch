@@ -242,19 +242,29 @@ index b786ad1..cb04d04 100644
                    scrollEnabled={false}
                    horizontal={true}
 diff --git a/node_modules/react-native-image-gallery/src/libraries/ViewTransformer/index.js b/node_modules/react-native-image-gallery/src/libraries/ViewTransformer/index.js
-index f919e99..384da0d 100644
 --- a/node_modules/react-native-image-gallery/src/libraries/ViewTransformer/index.js
 +++ b/node_modules/react-native-image-gallery/src/libraries/ViewTransformer/index.js
-@@ -56,6 +56,8 @@ export default class ViewTransformer extends React.Component {
+@@ -1,5 +1,5 @@
+ import React from 'react';
+-import ReactNative, { View, Animated, Easing, NativeModules } from 'react-native';
++import { View, Animated, Easing } from 'react-native';
+ import Scroller from '../Scroller';
+ import PropTypes from 'prop-types';
+ import { createResponder } from '../GestureResponder';
+@@ -56,6 +56,12 @@
          this.contentRect = this.contentRect.bind(this);
          this.transformedContentRect = this.transformedContentRect.bind(this);
          this.animate = this.animate.bind(this);
++        // Responder callbacks are invoked through a config object, not the viewer.
++        this.onResponderGrant = this.onResponderGrant.bind(this);
++        this.onResponderMove = this.onResponderMove.bind(this);
++        this.onResponderRelease = this.onResponderRelease.bind(this);
 +        // React 19 fix: Create callback ref setter for innerViewRef
 +        this.setInnerViewRef = this.setInnerViewRef.bind(this);
  
          this.scroller = new Scroller(true, (dx, dy, scroller) => {
              if (dx === 0 && dy === 0 && scroller.isFinished()) {
-@@ -95,7 +97,12 @@ export default class ViewTransformer extends React.Component {
+@@ -95,7 +101,12 @@
          return new Transform(this.state.scale, this.state.translateX, this.state.translateY);
      }
  
@@ -268,7 +278,7 @@ index f919e99..384da0d 100644
          this.gestureResponder = createResponder({
              onStartShouldSetResponder: (evt, gestureState) => true,
              onMoveShouldSetResponderCapture: (evt, gestureState) => true,
-@@ -133,7 +140,7 @@ export default class ViewTransformer extends React.Component {
+@@ -133,7 +144,7 @@
              <View
                {...this.props}
                {...gestureResponder}
@@ -277,13 +287,23 @@ index f919e99..384da0d 100644
                onLayout={this.onLayout}>
                   <View
                     style={{
-@@ -161,7 +168,8 @@ export default class ViewTransformer extends React.Component {
+@@ -161,9 +172,16 @@
      }
  
      measureLayout () {
 -        let handle = ReactNative.findNodeHandle(this.refs['innerViewRef']);
-+        // React 19 fix: Use stored ref instead of string ref
-+        let handle = ReactNative.findNodeHandle(this.innerViewInstance);
-         NativeModules.UIManager.measure(handle, (x, y, width, height, pageX, pageY) => {
-             if (typeof pageX === 'number' && typeof pageY === 'number') { // avoid undefined values on Android devices
+-        NativeModules.UIManager.measure(handle, (x, y, width, height, pageX, pageY) => {
+-            if (typeof pageX === 'number' && typeof pageY === 'number') { // avoid undefined values on Android devices
++        const view = this.innerViewInstance;
++        if (!view || typeof view.measure !== 'function') {
++            return;
++        }
++        // Measure through the host ref: NativeModules.UIManager is null in Fabric.
++        view.measure((x, y, width, height, pageX, pageY) => {
++            if (this.innerViewInstance !== view) {
++                return; // The callback may arrive after this view was detached or replaced.
++            }
++            if (Number.isFinite(pageX) && Number.isFinite(pageY)) {
                  if (this.state.pageX !== pageX || this.state.pageY !== pageY) {
+                     this.setState({ pageX: pageX, pageY: pageY });
+                 }

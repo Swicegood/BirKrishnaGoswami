@@ -11,6 +11,7 @@ import {
   Linking,
   ImageBackground,
   Platform,
+  LayoutChangeEvent,
 } from 'react-native';
 import Carousel, { Pagination } from 'react-native-snap-carousel';
 import { Text, View } from '../../components/Themed';
@@ -33,6 +34,8 @@ const ENTRIES = [
   // Add more entries here
 ];
 
+const CARD_WIDTH = 178;
+
 export default function TabOneScireen() {
   const appLayout = useAppLayout();
   const { width, height, orientation } = appLayout;
@@ -43,6 +46,12 @@ export default function TabOneScireen() {
 
   const initialOrientation = 'LANDSCAPE';
   const [isOrientationInitialized, setIsOrientationInitialized] = useState(false);
+  const [gridWidth, setGridWidth] = useState(width);
+  const onContentLayout = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+    if (layout.width > 0) {
+      setGridWidth(previous => previous === layout.width ? previous : layout.width);
+    }
+  }, []);
 
   if (Platform.OS !== 'web') {
     // Initialize and handle push notifications for non-web platforms
@@ -141,19 +150,6 @@ export default function TabOneScireen() {
     return 160;
   }
 
-  const getTopPosition = () => {
-    if (appLayout.isExpanded || Platform.OS === 'web') {
-      if (orientation === 'LANDSCAPE') {
-        return width * .8 / 3 - 30;
-      }
-      return width / 3 - 30;
-    }
-    if (orientation === 'LANDSCAPE') {
-      return width * .8 / 3 - 30;
-    }
-    return width / 2.5 - 30;
-  }
-
   const renderCarousel = () => {
     const sliderWidth = getImageWidth();
     const itemWidth = getImageWidth();
@@ -164,6 +160,7 @@ export default function TabOneScireen() {
           renderItem={renderItem}
           sliderWidth={sliderWidth}
           itemWidth={itemWidth}
+          containerCustomStyle={{ height: getImageHeight(), flexGrow: 0 }}
           autoplay={true}
           autoplayInterval={3000} // Change this to adjust the delay (in milliseconds)
           loop={true}
@@ -197,23 +194,11 @@ export default function TabOneScireen() {
     );
   }
 
-  // Web-only: render 12 buttons in 2 rows of 6 (primarily for landscape)
-  const renderWebButtonRows = () => {
-    if (Platform.OS !== 'web') {
-      return null;
-    }
+  // Keep the same tile order across native and web, filling each row in turn.
+  const renderButtonRows = () => {
+    const maxColumns = orientation === 'PORTRAIT' ? 2 : Platform.OS === 'web' ? 6 : 5;
+    const columns = Math.max(1, Math.min(maxColumns, Math.floor(gridWidth / CARD_WIDTH)));
     const buttons = [
-      (
-        <Link key="live" href="./LiveScreen" asChild>
-          <TouchableOpacity style={styles.buttonContainer}>
-            <Image
-              source={require('../../assets/images/Live_Streaming.png')}
-              style={styles.buttonImage}
-            />
-            <Text style={styles.buttonText}>LIVE</Text>
-          </TouchableOpacity>
-        </Link>
-      ),
       (
         <Link key="audio" href="./AudioStartScreen" asChild>
           <TouchableOpacity style={styles.buttonContainer}>
@@ -335,314 +320,51 @@ export default function TabOneScireen() {
           </TouchableOpacity>
         </Link>
       ),
+      (
+        <Link key="memories" href="/MemoriesScreen" asChild>
+          <TouchableOpacity style={styles.buttonContainer}>
+            <Image
+              source={require('../../assets/images/Memories.png')}
+              style={styles.buttonImage}
+            />
+            <Text style={styles.buttonText}>MEMORIES</Text>
+          </TouchableOpacity>
+        </Link>
+      ),
     ];
-    return (
-      <>
-        <View style={styles.buttonRow}>
-          {buttons.slice(0, 6)}
-        </View>
-        <View style={styles.buttonRow}>
-          {buttons.slice(6, 12)}
-        </View>
-      </>
-    );
+    return Array.from({ length: Math.ceil(buttons.length / columns) }, (_, row) => (
+      <View key={row} style={styles.buttonRow}>
+        {buttons.slice(row * columns, (row + 1) * columns)}
+      </View>
+    ));
   }
 
   return (
     <>
       <SafeAreaView style={styles.safeArea}>
-        <GuageView>
+        <ScrollView testID="home-scroll" style={styles.container}>
+          <GuageView>
           {(orientation === 'PORTRAIT') ? (
-            <View style={styles.carousel}>
+            <View testID="home-carousel" style={styles.carousel}>
               {renderCarousel()}
-              <View style={{ position: 'absolute', top: getTopPosition(), left: width / 2 - 80, backgroundColor: 'transparent' }}>
+              <View testID="home-pagination" pointerEvents="none" style={styles.pagination}>
                 {renderPagination()}
               </View>
             </View>
           ) : (
-            <View style={{ ...styles.carousel, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+            <View testID="home-carousel" style={{ ...styles.carousel, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
               <View style={{ backgroundColor: '#E53935', width: (width - getImageWidth()) / 2, height: getImageHeight(), marginTop: -5 }} />
               {renderCarousel()}
               <View style={{ backgroundColor: '#E53935', width: (width - getImageWidth()) / 2, height: getImageHeight(), marginTop: -5 }} />
-              <View style={{ position: 'absolute', top: getTopPosition(), left: width / 2 - 80, backgroundColor: 'transparent' }}>
+              <View testID="home-pagination" pointerEvents="none" style={styles.pagination}>
                 {renderPagination()}
               </View>
             </View>
           )}
-        </GuageView>
-        <ScrollView style={styles.container}>
-          {/* Header */}
-          {orientation === 'PORTRAIT' ? (
-            <React.Fragment>
-              <View style={styles.buttonRow}>
-                {/* Button components */}
-                <Link href="./LiveScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Live_Streaming.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>LIVE</Text>
-                  </TouchableOpacity>
-                </Link>
-                <Link href="./AudioStartScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Audio.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>AUDIO</Text>
-                  </TouchableOpacity>
-                </Link>
-                {/* More buttons */}
-              </View>
-
-              {/* Additional Button Rows as needed */}
-              <View style={styles.buttonRow}>
-                {/* Button components */}
-                <Link href="./GurudevaPicsScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Pictures.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>PICTURES</Text>
-                  </TouchableOpacity>
-                </Link>
-                <Link href="./DeityGallery" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Deities.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>DEITIES</Text>
-                  </TouchableOpacity>
-                </Link>
-                {/* More buttons */}
-              </View>
-
-              <View style={styles.buttonRow}>
-                {/* Button components */}
-                <Link href="./TemplesScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Temples.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>TEMPLES</Text>
-                  </TouchableOpacity>
-                </Link>
-                <Link href="./BlogScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Blog.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>BLOG</Text>
-                  </TouchableOpacity>
-                </Link>
-                {/* More buttons */}
-              </View>
-
-              <View style={styles.buttonRow}>
-                {/* Button components */}
-                <Link href="./SearchYouTubeScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Search_Videos.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>SEARCH VIDEOS</Text>
-                  </TouchableOpacity>
-                </Link>
-                <Link href="./(tabs)/RecentUploads" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Recent_Uploads.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>RECENT UPLOADS</Text>
-                  </TouchableOpacity>
-                </Link>
-                {/* More buttons */}
-              </View>
-
-              <View style={styles.buttonRow}>
-                {/* Button components */}
-                <Link href="./QuoteScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/quotes.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>QUOTES</Text>
-                  </TouchableOpacity>
-                </Link>
-                <Link href="./BooksScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Books.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>BOOKS</Text>
-                  </TouchableOpacity>
-                </Link>
-              </View>
-
-              <View style={styles.buttonRow}>
-                {/* Button components */}
-                <Link href="../(tabs3)/VPPlaylistScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/Vyasa-Puja-Button.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>VYASA PUJA</Text>
-                  </TouchableOpacity>
-                </Link>
-                <Link href="../VPBooksScreen" asChild>
-                  <TouchableOpacity style={styles.buttonContainer}>
-                    <Image
-                      source={require('../../assets/images/vyasa-puja-books.png')} // Replace with your local or network image
-                      style={styles.buttonImage}
-                    />
-                    <Text style={styles.buttonText}>VP BOOKS</Text>
-                  </TouchableOpacity>
-                </Link>
-              </View>
-            </React.Fragment>
-          ) : (
-            <>
-              {Platform.OS === 'web' ? (
-                renderWebButtonRows()
-              ) : (
-                <>
-                  <View style={styles.buttonRow}>
-                    {/* Button components */}
-                    <Link href="./LiveScreen" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Live_Streaming.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>LIVE</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    <Link href="./AudioStartScreen" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Audio.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>AUDIO</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    {/* More buttons */}
-                    <Link href="./GurudevaPicsScreen" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Pictures.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>PICTURES</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    <Link href="./DeityGallery" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Deities.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>DEITIES</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    {/* More buttons */}
-                    <Link href="./TemplesScreen" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Temples.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>TEMPLES</Text>
-                      </TouchableOpacity>
-                    </Link>
-                  </View>
-                  <View style={styles.buttonRow}>
-                    <Link href="./BlogScreen" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Blog.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>BLOG</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    {/* More buttons */}
-                    <Link href="./SearchYouTubeScreen" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Search_Videos.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>SEARCH VIDEOS</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    <Link href="./(tabs)/RecentUploads" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Recent_Uploads.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>RECENT UPLOADS</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    {/* More buttons */}
-                    <Link href="./QuoteScreen" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/quotes.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>QUOTES</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    <Link href="./BooksScreen" asChild>
-                      <TouchableOpacity style={styles.buttonContainer}>
-                        <Image
-                          source={require('../../assets/images/Books.png')} // Replace with your local or network image
-                          style={styles.buttonImage}
-                        />
-                        <Text style={styles.buttonText}>BOOKS</Text>
-                      </TouchableOpacity>
-                    </Link>
-                    <View style={styles.buttonRow}>
-                      {/* Button components */}
-                      <Link href="../(tabs3)/VPPlaylistScreen" asChild>
-                        <TouchableOpacity style={styles.buttonContainer}>
-                          <Image
-                            source={require('../../assets/images/Vyasa-Puja-Button.png')} // Replace with your local or network image
-                            style={styles.buttonImage}
-                          />
-                          <Text style={styles.buttonText}>VYASA PUJA</Text>
-                        </TouchableOpacity>
-                      </Link>
-                      <Link href="../VPBooksScreen" asChild>
-                        <TouchableOpacity style={styles.buttonContainer}>
-                          <Image
-                            source={require('../../assets/images/vyasa-puja-books.png')} // Replace with your local or network image
-                            style={styles.buttonImage}
-                          />
-                          <Text style={styles.buttonText}>VP BOOKS</Text>
-                        </TouchableOpacity>
-                      </Link>
-                    </View>
-                  </View>
-                </>
-              )}
-            </>
-          )
-          }
-
+          </GuageView>
+          <View testID="home-grid" onLayout={onContentLayout}>
+            {renderButtonRows()}
+          </View>
         </ScrollView>
       </SafeAreaView>
       {/* Footer */}
@@ -693,6 +415,7 @@ export default function TabOneScireen() {
 interface Styles {
   slide: ViewStyle;
   carousel: ViewStyle;
+  pagination: ViewStyle;
   title: TextStyle;
   image: ImageStyle;
   safeArea: ViewStyle;
@@ -715,6 +438,14 @@ interface Styles {
 const styles = StyleSheet.create<Styles>({
   carousel: {
     marginBottom: 20,
+  },
+  pagination: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    backgroundColor: 'transparent',
   },
   slide: {
     justifyContent: 'center',
@@ -766,10 +497,10 @@ const styles = StyleSheet.create<Styles>({
   },
   buttonContainer: {
     alignItems: 'center',
-    width: 100, // Set a fixed width
+    width: CARD_WIDTH,
   },
   buttonImage: {
-    width: 178, // Set your desired image width
+    width: CARD_WIDTH,
     height: 100, // Set your desired image height
     marginBottom: 8, // Space between image and text
     borderRadius: 5, // Adjust this value as needed
