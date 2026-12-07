@@ -24,6 +24,9 @@ blocks:
             - npx expo export -p web
             - ssh-keyscan -H $VPS_IP >> ~/.ssh/known_hosts
             - chmod 600 ~/.ssh/id_rsa_birkrishnagoswami
+            # dist/* excludes dotfiles. Deploy the Apache rule explicitly.
+            - 'scp -i ~/.ssh/id_rsa_birkrishnagoswami web/.htaccess "$VPS_USER@$VPS_IP:.bkg-web-routing.candidate"'
+            - 'ssh -i ~/.ssh/id_rsa_birkrishnagoswami "$VPS_USER@$VPS_IP" sh -s -- .bkg-web-routing.candidate public_html < scripts/install-web-routing.sh'
             - 'scp -i ~/.ssh/id_rsa_birkrishnagoswami -r dist/* $VPS_USER@$VPS_IP:public_html/'
       secrets:
         - name: VPS

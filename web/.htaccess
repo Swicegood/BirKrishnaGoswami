@@ -1,0 +1,8 @@
+# Expo exports one HTML file per page. Keep clean URLs working on reload.
+# This document root is shared with other Virtualmin aliases.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?bkgoswami\.com(?::[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+?)/?$ $1.html [END]
